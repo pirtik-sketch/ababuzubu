@@ -2397,3 +2397,9 @@ msgstr "Ещё"
 
 msgid "Recent"
 msgstr "Недавние"
+
+msgid "Account {}"
+msgstr "Аккаунт {}"
+
+msgid "Add account"
+msgstr "Добавить аккаунт"

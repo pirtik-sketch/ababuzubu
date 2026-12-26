@@ -2397,3 +2397,9 @@ msgstr "Ще"
 
 msgid "Recent"
 msgstr "Недавні"
+
+msgid "Account {}"
+msgstr "Обліковий запис {}"
+
+msgid "Add account"
+msgstr "Додати обліковий запис"
