@@ -8,6 +8,10 @@ on:
         description: 'Publish the exe as a GitHub release'
         type: boolean
         default: false
+      trial:
+        description: 'Trial build without the Telegram credentials: checks that everything compiles, publishes no exe'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -26,6 +30,7 @@ jobs:
       version: ${{ steps.version.outputs.version }}
     steps:
       - name: check the Telegram credentials
+        if: ${{ !inputs.trial }}
         env:
           HAVE: ${{ secrets.TELEGRAM_API_ID != '' && secrets.TELEGRAM_API_HASH != '' }}
         run: |
@@ -55,8 +60,8 @@ jobs:
         env:
           ABABUZUBU_REPO: ${{ github.repository }}
           QUILL_RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
-          QUILL_BUILD_TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
-          QUILL_BUILD_TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          QUILL_BUILD_TELEGRAM_API_ID: ${{ !inputs.trial && secrets.TELEGRAM_API_ID || '' }}
+          QUILL_BUILD_TELEGRAM_API_HASH: ${{ !inputs.trial && secrets.TELEGRAM_API_HASH || '' }}
         run: cargo build --release --features ui --locked
       - name: build the mini-app helper
         run: cargo build --release --locked -p quill-webview
@@ -190,6 +195,7 @@ jobs:
         shell: pwsh
         env:
           ABABUZUBU_WAIT: '1'
+          WANT: ${{ inputs.trial && 'none' || 'embedded' }}
         run: |
           . scripts/windows-common.ps1
           $dir = Join-Path $env:RUNNER_TEMP 'one file'
@@ -199,7 +205,7 @@ jobs:
           $version = Invoke-QuillExe $exe @('--version')
           if ($version -ne "Ababuzubu $env:VERSION") { throw "unexpected --version output: $version" }
           $credentials = Invoke-QuillExe $exe @('--embedded-credentials')
-          if ($credentials -ne 'embedded') { throw "credentials: $credentials" }
+          if ($credentials -ne $env:WANT) { throw "credentials: $credentials" }
           $runtime = @(Get-ChildItem "$env:LOCALAPPDATA/Ababuzubu/runtime" -Directory)
           if ($runtime.Count -ne 1) { throw "expected one unpacked version, found $($runtime.Count)" }
           pwsh -NoProfile -File scripts/check-bundle-load.ps1 $runtime[0].FullName
@@ -207,12 +213,13 @@ jobs:
           $probe = Invoke-QuillExe $exe @('--video-probe', (Resolve-Path tests/fixtures/clip-h264-aac.mp4).Path)
           if ($probe -notmatch 'frames=10') { throw "video probe: $probe" }
       - uses: actions/upload-artifact@v7
+        if: ${{ !inputs.trial }}
         with:
           name: Ababuzubu
           path: dist/Ababuzubu.exe
           if-no-files-found: error
       - name: publish the release
-        if: inputs.release
+        if: ${{ inputs.release && !inputs.trial }}
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
