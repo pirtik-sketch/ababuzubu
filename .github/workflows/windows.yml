@@ -39,6 +39,31 @@ jobs:
       - id: version
         run: echo "version=$(date -u +%Y.%-m%d).${{ github.run_number }}" >> "$GITHUB_OUTPUT"
 
+  # A minute here instead of finding out after the long build.
+  launcher:
+    needs: prepare
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+      - name: compile the launcher around a small payload
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory pkg | Out-Null
+          Copy-Item "$env:SystemRoot/System32/whoami.exe" pkg/Ababuzubu.exe
+          $env:ABABUZUBU_PAYLOAD = Join-Path $PWD 'p.bin'
+          $env:ABABUZUBU_PAYLOAD_ID = python onefile/pack.py pkg p.bin
+          rustc --edition 2024 -O -D warnings -C target-feature=+crt-static -o one.exe onefile/launcher.rs
+          if ($LASTEXITCODE -ne 0) { throw 'the launcher does not compile' }
+          $env:ABABUZUBU_WAIT = '1'
+          foreach ($i in 1..2) {
+            $p = Start-Process ./one.exe -PassThru -Wait
+            if ($p.ExitCode -ne 0) { throw "launcher exit $($p.ExitCode)" }
+          }
+
   calls:
     needs: prepare
     uses: ./.github/workflows/quill-calls.yml
@@ -154,7 +179,7 @@ jobs:
           if-no-files-found: error
 
   exe:
-    needs: [prepare, calls, app, tdlib, ffmpeg]
+    needs: [prepare, launcher, calls, app, tdlib, ffmpeg]
     runs-on: windows-latest
     timeout-minutes: 30
     permissions:
@@ -218,6 +243,19 @@ jobs:
           name: Ababuzubu
           path: dist/Ababuzubu.exe
           if-no-files-found: error
+      - name: measure the startup
+        continue-on-error: true
+        shell: pwsh
+        run: onefile/measure.ps1 -Exe dist/Ababuzubu.exe -Out measure | Tee-Object measure-report.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        continue-on-error: true
+        with:
+          name: startup-report
+          path: |
+            measure-report.txt
+            measure/
+          retention-days: 7
       - name: publish the release
         if: ${{ inputs.release && !inputs.trial }}
         shell: pwsh

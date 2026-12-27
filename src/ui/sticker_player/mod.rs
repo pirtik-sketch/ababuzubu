@@ -261,7 +261,7 @@ pub(crate) struct Player {
 impl Player {
     pub(crate) fn new() -> Self {
         Self {
-            engine: Engine::new(Engine::default_workers(), BUDGET),
+            engine: Engine::new(Engine::default_workers(), quill::low_end::budget(BUDGET)),
             inner: RefCell::new(Inner::default()),
             pump: RefCell::new(Upkeep::Idle),
             closer: RefCell::new(Upkeep::Idle),

@@ -10,12 +10,21 @@ function Stop-App {
     Get-Process Ababuzubu, quill-webview -ErrorAction SilentlyContinue | Stop-Process -Force
     Start-Sleep 2
 }
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+function Save-Screen([string]$Name) {
+    $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+    $bmp = [System.Drawing.Bitmap]::new($b.Width, $b.Height)
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+    $bmp.Save((Join-Path $Out $Name))
+}
 function Measure-Start([string]$Label, [string]$Path, [int]$Settle, [switch]$Shot) {
     $trace = Join-Path $Out "$Label.trace"
     Remove-Item $trace -ErrorAction SilentlyContinue
     $env:QUILL_STARTUP_TRACE = $trace
     $start = Now
     Start-Process $Path
+    if ($Shot) { Start-Sleep -Milliseconds 150; Save-Screen "$Label-opening.png" }
     $deadline = (Get-Date).AddSeconds(60)
     while ((Get-Date) -lt $deadline) {
         if ((Test-Path $trace) -and (Select-String -Quiet '^first_render ' $trace)) { break }
@@ -33,17 +42,12 @@ function Measure-Start([string]$Label, [string]$Path, [int]$Settle, [switch]$Sho
             ($p.WorkingSet64 / 1MB), ($p.PrivateMemorySize64 / 1MB), $p.Threads.Count, (($p.CPU - $cpu) * 20)
     }
     if ($Shot) {
-        Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-        $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-        $bmp = [System.Drawing.Bitmap]::new($b.Width, $b.Height)
-        $g = [System.Drawing.Graphics]::FromImage($bmp)
-        $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
-        $bmp.Save((Join-Path $Out "$Label.png"))
+        Save-Screen "$Label.png"
     }
     Stop-App
 }
 Stop-App
-Remove-Item -Recurse -Force $runtime -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force "$env:LOCALAPPDATA/Ababuzubu/runtime" -ErrorAction SilentlyContinue
 Measure-Start 'first-start' $Exe 10 -Shot
 foreach ($i in 1..$Runs) { Measure-Start "start-$i" $Exe 3 }
 $inner = Join-Path (Get-ChildItem $runtime -Directory | Select-Object -First 1).FullName 'Ababuzubu.exe'

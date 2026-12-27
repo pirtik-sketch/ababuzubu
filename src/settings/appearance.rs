@@ -198,6 +198,9 @@ pub struct AppearancePrefs {
     /// animations play, tdesktop's default.
     #[serde(default)]
     pub power_saving: u32,
+    /// `crate::low_end::apply_once` has had its say.
+    #[serde(default)]
+    pub low_end_checked: bool,
     /// tdesktop `ignoreBatterySaving`: keep the animation switches as set
     /// even while the system battery saver is on.
     #[serde(default, rename = "ignore_battery_saving")]
@@ -382,6 +385,7 @@ impl Default for AppearancePrefs {
             system_accent: false,
             font_family: String::new(),
             power_saving: 0,
+            low_end_checked: false,
             battery_saver: BatterySaver::Follow,
             wallpaper: WallpaperSource::Theme,
             disable_chat_wallpaper: false,
@@ -632,6 +636,7 @@ mod tests {
             system_accent: true,
             font_family: "Avenir".into(),
             power_saving: crate::power_saving::Flag::StickersChat.bit(),
+            low_end_checked: true,
             battery_saver: BatterySaver::Ignore,
             wallpaper: WallpaperSource::Telegram,
             disable_chat_wallpaper: true,

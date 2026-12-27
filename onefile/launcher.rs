@@ -7,14 +7,15 @@
 
 use std::error::Error;
 use std::fs;
-use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 static PAYLOAD: &[u8] = include_bytes!(env!("ABABUZUBU_PAYLOAD"));
 /// Content id of the payload: names the folder it unpacks to.
 const PAYLOAD_ID: &str = env!("ABABUZUBU_PAYLOAD_ID");
-const MAGIC: &[u8] = b"ABZ1";
+const MAGIC: &[u8] = b"ABZ2";
 const PROGRAM: &str = if cfg!(windows) {
     "Ababuzubu.exe"
 } else {
@@ -28,6 +29,14 @@ type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
 struct Entry<'a> {
     name: &'a str,
+    size: u64,
+    chunks: Vec<Chunk<'a>>,
+}
+
+/// A piece of a file, packed on its own so that the pieces unpack side by
+/// side and no more than one per thread is in memory.
+struct Chunk<'a> {
+    offset: u64,
     size: usize,
     crc: u32,
     data: &'a [u8],
@@ -47,15 +56,20 @@ fn run() -> Result<i32> {
     let root = data_root()?.join("Ababuzubu").join("runtime");
     let entries = parse(PAYLOAD)?;
     let dir = root.join(PAYLOAD_ID);
+    let mut splash = None;
     if !intact(&dir, &entries) {
+        splash = Some(splash::Splash::show());
         install(&root, &dir, &entries)?;
     }
-    remove_other_versions(&root);
     let mut command = Command::new(dir.join(PROGRAM));
     command
         .args(std::env::args_os().skip(1))
         .env(LAUNCHER_ENV, std::env::current_exe()?);
     let mut child = command.spawn()?;
+    if let Some(splash) = splash {
+        splash.close_when_ready(&child);
+    }
+    remove_other_versions(&root);
     if std::env::var_os(WAIT_ENV).is_some() {
         return Ok(child.wait()?.code().unwrap_or(1));
     }
@@ -77,7 +91,7 @@ fn data_root() -> Result<PathBuf> {
 fn intact(dir: &Path, entries: &[Entry]) -> bool {
     entries.iter().all(|entry| {
         fs::metadata(dir.join(entry.name))
-            .is_ok_and(|meta| meta.is_file() && meta.len() == entry.size as u64)
+            .is_ok_and(|meta| meta.is_file() && meta.len() == entry.size)
     })
 }
 
@@ -118,24 +132,80 @@ fn rename_retrying(from: &Path, to: &Path) -> Result<()> {
 }
 
 fn unpack(staging: &Path, entries: &[Entry]) -> Result<()> {
+    let mut jobs = Vec::new();
     for entry in entries {
-        let bytes = inflate(entry.data, entry.size)?;
-        if crc32(&bytes) != entry.crc {
-            return Err(format!("Dosya bozuk: {}. Uygulamayı yeniden indir.", entry.name).into());
-        }
         let path = staging.join(entry.name);
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent)?;
         }
-        let mut file = fs::File::create(&path)?;
-        file.write_all(&bytes)?;
+        let file = Arc::new(fs::File::create(&path)?);
+        file.set_len(entry.size)?;
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
             file.set_permissions(fs::Permissions::from_mode(0o755))?;
         }
+        for chunk in &entry.chunks {
+            jobs.push((entry.name, Arc::clone(&file), chunk));
+        }
+    }
+    let next = AtomicUsize::new(0);
+    let failed = AtomicBool::new(false);
+    let work = || -> std::result::Result<(), String> {
+        while !failed.load(Ordering::Relaxed) {
+            let Some((name, file, chunk)) = jobs.get(next.fetch_add(1, Ordering::Relaxed)) else {
+                break;
+            };
+            if let Err(err) = unpack_chunk(file, chunk) {
+                failed.store(true, Ordering::Relaxed);
+                return Err(format!("{name}: {err}"));
+            }
+        }
+        Ok(())
+    };
+    let threads = std::thread::available_parallelism()
+        .map_or(2, usize::from)
+        .min(8);
+    std::thread::scope(|scope| {
+        let workers: Vec<_> = (0..threads).map(|_| scope.spawn(work)).collect();
+        workers
+            .into_iter()
+            .map(|worker| {
+                worker
+                    .join()
+                    .unwrap_or_else(|_| Err("Açma işlemi durdu.".into()))
+            })
+            .collect::<std::result::Result<(), String>>()
+    })?;
+    Ok(())
+}
+
+fn unpack_chunk(file: &fs::File, chunk: &Chunk) -> Result<()> {
+    let bytes = inflate(chunk.data, chunk.size)?;
+    if crc32(&bytes) != chunk.crc {
+        return Err("Dosya bozuk. Uygulamayı yeniden indir.".into());
+    }
+    write_at(file, &bytes, chunk.offset)?;
+    Ok(())
+}
+
+#[cfg(windows)]
+fn write_at(file: &fs::File, mut bytes: &[u8], mut offset: u64) -> std::io::Result<()> {
+    use std::os::windows::fs::FileExt;
+    while !bytes.is_empty() {
+        let written = file.seek_write(bytes, offset)?;
+        if written == 0 {
+            return Err(std::io::ErrorKind::WriteZero.into());
+        }
+        bytes = &bytes[written..];
+        offset += written as u64;
     }
     Ok(())
+}
+
+#[cfg(unix)]
+fn write_at(file: &fs::File, bytes: &[u8], offset: u64) -> std::io::Result<()> {
+    std::os::unix::fs::FileExt::write_all_at(file, bytes, offset)
 }
 
 /// Older versions go once nothing runs from them. Windows refuses to rename a
@@ -179,21 +249,27 @@ fn parse(payload: &[u8]) -> Result<Vec<Entry<'_>>> {
     for _ in 0..count {
         let name_len = u16::from_le_bytes(take(2)?.try_into()?) as usize;
         let name = std::str::from_utf8(take(name_len)?)?;
-        let size = u32::from_le_bytes(take(4)?.try_into()?) as usize;
-        let packed = u32::from_le_bytes(take(4)?.try_into()?) as usize;
-        let crc = u32::from_le_bytes(take(4)?.try_into()?);
-        let data = take(packed)?;
+        let count = u32::from_le_bytes(take(4)?.try_into()?);
+        let (mut size, mut chunks) = (0u64, Vec::new());
+        for _ in 0..count {
+            let raw = u32::from_le_bytes(take(4)?.try_into()?) as usize;
+            let packed = u32::from_le_bytes(take(4)?.try_into()?) as usize;
+            let crc = u32::from_le_bytes(take(4)?.try_into()?);
+            let data = take(packed)?;
+            chunks.push(Chunk {
+                offset: size,
+                size: raw,
+                crc,
+                data,
+            });
+            size += raw as u64;
+        }
         let safe = !name.contains(['\\', ':'])
             && name.split('/').all(|part| !matches!(part, "" | "." | ".."));
         if !safe {
             return Err(format!("Geçersiz dosya adı: {name}").into());
         }
-        entries.push(Entry {
-            name,
-            size,
-            crc,
-            data,
-        });
+        entries.push(Entry { name, size, chunks });
     }
     Ok(entries)
 }
@@ -469,4 +545,186 @@ fn show_error(message: &str) {
 #[cfg(not(windows))]
 fn show_error(message: &str) {
     eprintln!("{message}");
+}
+
+/// "Opening" beside the first start's unpacking, so the click is answered at
+/// once. Plain Win32: a static control as its own window.
+#[cfg(windows)]
+mod splash {
+    use core::ffi::c_void;
+    use std::os::windows::io::AsRawHandle;
+    use std::process::Child;
+    use std::ptr::null_mut;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::thread::JoinHandle;
+    use std::time::Duration;
+
+    type Handle = *mut c_void;
+
+    #[repr(C)]
+    struct Msg {
+        window: Handle,
+        message: u32,
+        wide: usize,
+        long: isize,
+        time: u32,
+        x: i32,
+        y: i32,
+    }
+
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn CreateWindowExW(
+            ex_style: u32,
+            class: *const u16,
+            title: *const u16,
+            style: u32,
+            x: i32,
+            y: i32,
+            width: i32,
+            height: i32,
+            parent: Handle,
+            menu: Handle,
+            instance: Handle,
+            param: *mut c_void,
+        ) -> Handle;
+        fn DestroyWindow(window: Handle) -> i32;
+        fn PeekMessageW(msg: *mut Msg, window: Handle, first: u32, last: u32, remove: u32) -> i32;
+        fn DispatchMessageW(msg: *const Msg) -> isize;
+        fn SendMessageW(window: Handle, message: u32, wide: usize, long: isize) -> isize;
+        fn GetSystemMetrics(index: i32) -> i32;
+        fn GetDpiForSystem() -> u32;
+        fn WaitForInputIdle(process: Handle, milliseconds: u32) -> u32;
+        fn AllowSetForegroundWindow(process: u32) -> i32;
+    }
+
+    #[link(name = "gdi32")]
+    unsafe extern "system" {
+        fn CreateFontW(
+            height: i32,
+            width: i32,
+            escapement: i32,
+            orientation: i32,
+            weight: i32,
+            italic: u32,
+            underline: u32,
+            strike_out: u32,
+            char_set: u32,
+            out_precision: u32,
+            clip_precision: u32,
+            quality: u32,
+            pitch: u32,
+            face: *const u16,
+        ) -> Handle;
+        fn DeleteObject(object: Handle) -> i32;
+    }
+
+    const WS_POPUP_VISIBLE_BORDER: u32 = 0x8000_0000 | 0x1000_0000 | 0x0080_0000;
+    const SS_CENTER_IMAGE: u32 = 0x1 | 0x200;
+    const WS_EX_TOPMOST_TOOLWINDOW: u32 = 0x8 | 0x80;
+    const WM_SETFONT: u32 = 0x30;
+    const CLEARTYPE_QUALITY: u32 = 5;
+    const PM_REMOVE: u32 = 1;
+
+    pub struct Splash {
+        done: Arc<AtomicBool>,
+        thread: Option<JoinHandle<()>>,
+    }
+
+    impl Splash {
+        pub fn show() -> Self {
+            let done = Arc::new(AtomicBool::new(false));
+            let seen = Arc::clone(&done);
+            let thread = std::thread::Builder::new().spawn(move || run(&seen)).ok();
+            Self { done, thread }
+        }
+
+        /// Stays until the program has its window up, at most ten seconds.
+        pub fn close_when_ready(self, child: &Child) {
+            // SAFETY: the process handle is open for as long as `child` lives.
+            unsafe {
+                AllowSetForegroundWindow(child.id());
+                WaitForInputIdle(child.as_raw_handle(), 10_000);
+            }
+        }
+    }
+
+    impl Drop for Splash {
+        fn drop(&mut self) {
+            self.done.store(true, Ordering::Relaxed);
+            if let Some(thread) = self.thread.take() {
+                let _ = thread.join();
+            }
+        }
+    }
+
+    fn run(done: &AtomicBool) {
+        let wide = |text: &str| text.encode_utf16().chain([0]).collect::<Vec<u16>>();
+        let (class, face) = (wide("STATIC"), wide("Segoe UI"));
+        let text = wide("Ababuzubü hazırlanıyor…");
+        // SAFETY: every string is null-terminated and outlives its call; the
+        // window and the font are made, used and destroyed on this thread.
+        unsafe {
+            let scale = |value: i32| value * GetDpiForSystem() as i32 / 96;
+            let (width, height) = (scale(340), scale(110));
+            let window = CreateWindowExW(
+                WS_EX_TOPMOST_TOOLWINDOW,
+                class.as_ptr(),
+                text.as_ptr(),
+                WS_POPUP_VISIBLE_BORDER | SS_CENTER_IMAGE,
+                (GetSystemMetrics(0) - width) / 2,
+                (GetSystemMetrics(1) - height) / 2,
+                width,
+                height,
+                null_mut(),
+                null_mut(),
+                null_mut(),
+                null_mut(),
+            );
+            if window.is_null() {
+                return;
+            }
+            let height = -scale(20);
+            let font = CreateFontW(
+                height,
+                0,
+                0,
+                0,
+                400,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                CLEARTYPE_QUALITY,
+                0,
+                face.as_ptr(),
+            );
+            SendMessageW(window, WM_SETFONT, font as usize, 1);
+            let mut msg: Msg = std::mem::zeroed();
+            while !done.load(Ordering::Relaxed) {
+                while PeekMessageW(&mut msg, null_mut(), 0, 0, PM_REMOVE) != 0 {
+                    DispatchMessageW(&msg);
+                }
+                std::thread::sleep(Duration::from_millis(15));
+            }
+            DestroyWindow(window);
+            DeleteObject(font);
+        }
+    }
+}
+
+#[cfg(not(windows))]
+mod splash {
+    pub struct Splash;
+
+    impl Splash {
+        pub fn show() -> Self {
+            Self
+        }
+
+        pub fn close_when_ready(self, _child: &std::process::Child) {}
+    }
 }

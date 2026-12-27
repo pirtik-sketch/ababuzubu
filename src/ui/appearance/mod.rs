@@ -116,7 +116,10 @@ impl QuillApp {
 
     /// Load persisted prefs (defaults when the file is missing/corrupt).
     pub(crate) fn load_appearance() -> AppearancePrefs {
-        let prefs = load_appearance_prefs(&Self::appearance_paths());
+        #[cfg_attr(test, allow(unused_mut, reason = "tests keep the plain defaults"))]
+        let mut prefs = load_appearance_prefs(&Self::appearance_paths());
+        #[cfg(not(test))]
+        quill::low_end::apply_once(&mut prefs, quill::low_end::detected());
         quill::tray::monochrome::set_monochrome(prefs.tray_icon_monochrome);
         prefs
     }
