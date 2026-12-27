@@ -1,0 +1,26 @@
+name: Startup measurement
+# Times the exe an earlier "Ababuzubu Windows" run built.
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: 'Run id of the build to measure'
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  measure:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: Ababuzubu
+          path: exe
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - name: measure
+        shell: pwsh
+        run: onefile/measure.ps1 -Exe exe/Ababuzubu.exe -Out out | Tee-Object report.txt
