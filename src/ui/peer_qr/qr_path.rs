@@ -181,33 +181,31 @@ fn rounded(d: &mut String, x: f64, y: f64, side: f64, r: f64, clockwise: bool) {
     }
 }
 
-/// The Quill mark (assets/icons/tray-template.svg) in a 100 × 100 box:
-/// the Q ring, the feather and the feather's notch.
-const MARK_RING: &str = "M50 10C27 10 13 26 13 46C13 63 24 75 39 79L44 70C32 67 24 58 24 46C24 31 35 21 50 21C64 21 74 31 74 45C74 52 71 58 66 62L72 70C80 64 85 55 85 45C85 25 70 10 50 10Z";
-const MARK_FEATHER: &str =
-    "M40 74C52 66 66 63 76 66C84 69 89 77 91 90C82 84 74 82 66 83C57 84 49 81 40 74Z";
-const MARK_NOTCH: &str = "M47 75C60 72 72 73 86 85C72 76 60 75 47 75Z";
+/// The app's mark (assets/icons/tray-template.svg, drawn by
+/// assets/icons/draw.py): a chat bubble, and its face as an "ü".
+const MARK_BUBBLE: &str = "M512 196C296 196 150 326 150 500c0 98 46 182 122 238 6 62-20 112-62 150-10 9-3 24 11 23 92-6 168-40 222-84 22 3 45 5 69 5 216 0 362-132 362-332S728 196 512 196Z";
+const MARK_SMILE: &str = "M356 546v10a156 156 0 0 0 312 0v-10";
+/// The box the mark is drawn in: its left, top and side.
+const MARK_BOX: (f64, f64, f64) = (132., 160., 760.);
 /// The disc over the code's middle, over the code's side (tdesktop
 /// `kLogoRatio`), and the mark's share of the disc.
 const LOGO: f64 = 0.175;
 const MARK_IN_LOGO: f64 = 0.62;
 
-/// The code in `ink` in module units, with the white Quill mark on an
+/// The code in `ink` in module units, with the white app mark on an
 /// ink disc in the middle (where tdesktop draws its plane).
 pub(super) fn qr_body(grid: &QrGrid, ink: u32) -> String {
     let n = grid.size as f64;
     let disc = n * LOGO;
     let mark = disc * MARK_IN_LOGO;
     let at = (n - mark) / 2.;
+    let (left, top, side) = MARK_BOX;
     format!(
-        r##"<path fill="#{ink:06X}" fill-rule="nonzero" d="{d}"/><circle cx="{c}" cy="{c}" r="{r}" fill="#{ink:06X}"/><g transform="translate({at} {at}) scale({s})"><path fill="#FFFFFF" d="{ring}"/><path fill="#FFFFFF" d="{feather}"/><path fill="#{ink:06X}" d="{notch}"/></g>"##,
+        r##"<path fill="#{ink:06X}" fill-rule="nonzero" d="{d}"/><circle cx="{c}" cy="{c}" r="{r}" fill="#{ink:06X}"/><g transform="translate({at} {at}) scale({s}) translate(-{left} -{top})"><path fill="#FFFFFF" d="{MARK_BUBBLE}"/><circle cx="396" cy="402" r="72" fill="#{ink:06X}"/><circle cx="628" cy="402" r="72" fill="#{ink:06X}"/><path fill="none" stroke="#{ink:06X}" stroke-width="118" stroke-linecap="round" d="{MARK_SMILE}"/></g>"##,
         d = grid.path(),
         c = n / 2.,
         r = disc / 2.,
-        s = mark / 100.,
-        ring = MARK_RING,
-        feather = MARK_FEATHER,
-        notch = MARK_NOTCH,
+        s = mark / side,
     )
 }
 

@@ -172,16 +172,13 @@ fn list_badge(session: &Session, prefs: &BadgePrefs, archive: bool) -> u32 {
 }
 
 /// The app icon downscaled to [`ICON_SIZE`] as straight (non-premultiplied)
-/// RGBA, generated from `assets/icons/quill-1024-fullbleed.png` with
-/// `magick quill-1024-fullbleed.png -resize 64x64 -depth 8 rgba:tray-64.rgba`.
+/// RGBA, written by `assets/icons/draw.py`.
 /// Raw bytes keep the core crate free of an image decoder.
 const BASE_ICON: &[u8; (ICON_SIZE * ICON_SIZE * 4) as usize] =
     include_bytes!("../../assets/icons/tray-64.rgba");
 
 /// Monochrome glyph for the macOS menu bar as a 64x64 alpha mask, rasterized
-/// from `assets/icons/tray-template.svg` with
-/// `magick -background white -density 300 tray-template.svg -flatten
-/// -resize 64x64 -colorspace Gray -negate -depth 8 gray:tray-template-64.a8`.
+/// from `assets/icons/tray-template.svg` by `assets/icons/draw.py`.
 pub(crate) const TEMPLATE_MASK: &[u8; (ICON_SIZE * ICON_SIZE) as usize] =
     include_bytes!("../../assets/icons/tray-template-64.a8");
 
