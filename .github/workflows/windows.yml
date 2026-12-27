@@ -100,8 +100,6 @@ jobs:
           retention-days: 3
           if-no-files-found: error
 
-  # Separate from the build: a failing test is reported and does not hold
-  # back the exe.
   tests:
     needs: prepare
     runs-on: windows-latest
@@ -179,7 +177,7 @@ jobs:
           if-no-files-found: error
 
   exe:
-    needs: [prepare, launcher, calls, app, tdlib, ffmpeg]
+    needs: [prepare, launcher, tests, calls, app, tdlib, ffmpeg]
     runs-on: windows-latest
     timeout-minutes: 30
     permissions:
@@ -261,4 +259,8 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v$env:VERSION" dist/Ababuzubu.exe --title "Ababuzubü $env:VERSION" --generate-notes --target $env:GITHUB_SHA
+        run: |
+          $hash = (Get-FileHash dist/Ababuzubu.exe -Algorithm SHA256).Hash.ToLower()
+          (Get-Content -Raw onefile/release-notes.md).Replace('{sha256}', $hash) | Set-Content -Encoding utf8NoBOM notes.md
+          gh release create "v$env:VERSION" dist/Ababuzubu.exe --title "Ababuzubü $env:VERSION" --notes-file notes.md --target $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'the release was not created' }

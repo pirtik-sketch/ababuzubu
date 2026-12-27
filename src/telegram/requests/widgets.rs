@@ -5,7 +5,7 @@ use serde_json::json;
 /// `getWidgetQueryAnswer chat_id message_id query_type data`: a widget's
 /// request to its bot. The type is always `widgetQueryTypeData` without the
 /// wallet card: Quill never takes part in TON wallet queries
-/// (docs/decisions/message-widgets.md). `data` is `bytes`, base64 in JSON.
+///. `data` is `bytes`, base64 in JSON.
 /// TDLib answers `widgetQueryAnswer`, or error 502 when the bot is late.
 pub fn get_widget_query_answer(
     extra: RequestId,

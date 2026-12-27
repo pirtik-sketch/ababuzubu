@@ -124,11 +124,15 @@ impl QuillApp {
                 self.archive_privacy_section(cx),
                 self.privacy_frequent_contacts_section(cx),
             ]))
-            .children(super::pages::cards([
-                self.privacy_security_section(cx),
-                self.message_widgets_section(cx),
-                self.privacy_payments_section(cx),
-            ]))
+            .children(super::pages::cards(
+                [
+                    Some(self.privacy_security_section(cx)),
+                    quill::message_widget::RUNTIME.then(|| self.message_widgets_section(cx)),
+                    Some(self.privacy_payments_section(cx)),
+                ]
+                .into_iter()
+                .flatten(),
+            ))
     }
 
     /// One rule: its name and who it allows now; opens the rule's editor.

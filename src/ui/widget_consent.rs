@@ -7,7 +7,7 @@
 //! on only from that warning, after its "I understand" box is ticked; the
 //! switch in Settings › Privacy and Security opens the same warning, and
 //! turns them off at once. The choice is the app's, for every account
-//! (`ChatPrefs::message_widgets`). docs/decisions/message-widgets.md.
+//! (`ChatPrefs::message_widgets`).
 #![deny(clippy::indexing_slicing)]
 
 use super::app::QuillApp;
@@ -28,7 +28,7 @@ use std::rc::Rc;
 impl QuillApp {
     /// Widgets may run: the user turned them on past the warning.
     pub(in crate::ui) fn widgets_allowed(&self) -> bool {
-        self.chat_prefs.message_widgets == Permission::On
+        quill::message_widget::RUNTIME && self.chat_prefs.message_widgets == Permission::On
     }
 
     /// Open the warning that turns widgets on.
@@ -136,13 +136,13 @@ impl QuillApp {
                         .opacity(0.8)
                         .child(tr(keys::Q_CHAT_WIDGETS_OFF_TEXT)),
                 )
-                .child(
+                .children(quill::message_widget::RUNTIME.then(|| {
                     div().flex().child(
                         div()
                             .debug_selector(|| "widgets-off-turn-on".to_string())
                             .child(turn_on),
-                    ),
-                )
+                    )
+                }))
                 .into_any_element()
         })
     }

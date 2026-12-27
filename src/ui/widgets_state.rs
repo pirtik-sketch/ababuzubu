@@ -1,7 +1,7 @@
 //! Message widgets on screen: one entry per widget message seen, with its
 //! lifecycle (the live stages hold its runtime), where it is drawn, its last
 //! frame and what it asked for (`ui/widgets_ui.rs` drives them,
-//! `ui/widget_bubble.rs` draws them). docs/decisions/message-widgets.md.
+//! `ui/widget_bubble.rs` draws them).
 #![deny(clippy::indexing_slicing)]
 
 use super::owned_image::OwnedImage;

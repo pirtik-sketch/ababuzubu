@@ -1,5 +1,5 @@
 //! Connect driver: message and bot profile widgets' requests
-//! (docs/decisions/message-widgets.md). The answers land in
+//!. The answers land in
 //! `Session::bots.widget_answers`.
 use super::*;
 use crate::ids::RequestId;

@@ -1,19 +1,12 @@
-//! The runtime of one message widget: widget-sandbox's QuickJS sandbox and
-//! TwidgetCore's litehtml renderer (C++, `native/widget/`), driven from one
-//! thread of its own, and Quill's painter (tiny-skia, cosmic-text) turning
-//! the renderer's display lists into frames GPUI draws. The UI talks to it
-//! with [`Runtime`]: commands in, frames and events out, the [`WIDGETS`]
-//! signal when there is something to take. Design and limits:
-//! docs/decisions/message-widgets.md.
+//! What drives a message widget: a thread per widget, Quill's painter
+//! (tiny-skia, cosmic-text) and the [`Runtime`] handle the UI holds. The
+//! engine itself is not part of this app (`quill::message_widget::RUNTIME`),
+//! so no widget starts.
 #![deny(clippy::indexing_slicing)]
 
 mod backend;
 mod canvas;
 mod effects;
-#[cfg(not(target_arch = "wasm32"))]
-mod ffi;
-#[cfg(target_arch = "wasm32")]
-#[path = "ffi_wasm.rs"]
 mod ffi;
 pub(crate) mod fonts;
 mod geometry;
@@ -36,7 +29,7 @@ pub static WIDGETS: Signal = Signal::new();
 /// What a widget starts with.
 pub struct Launch {
     pub html: String,
-    /// `qw_create`'s options as JSON (`native/widget/quill_widget.cpp`).
+    /// The engine's options as JSON.
     pub options: String,
     /// The bubble the widget is drawn on, opaque RGB: frames are flattened
     /// onto it.
@@ -261,9 +254,6 @@ pub fn clock_ms() -> f64 {
         .as_secs_f64()
         * 1000.0
 }
-
-#[cfg(test)]
-mod smoke_tests;
 
 #[cfg(test)]
 mod runtime_tests;

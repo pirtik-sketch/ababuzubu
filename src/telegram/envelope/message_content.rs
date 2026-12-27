@@ -113,7 +113,7 @@ pub enum MessageContent {
     PaymentReceived(PaymentReceivedContent),
     /// `messageWidget` (TDLib 1.8.70): a bot's HTML widget, run in the
     /// QuickJS sandbox (`src/ui/widget_runtime/`,
-    /// docs/decisions/message-widgets.md).
+    ///).
     Widget(WidgetContent),
     Unsupported {
         type_name: String,

@@ -311,6 +311,9 @@ impl QuillApp {
         bot_user_id: i64,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
+        if !quill::message_widget::RUNTIME {
+            return None;
+        }
         self.bot_profile_widget(bot_user_id)?;
         if self.widgets_allowed() {
             if self.widgets.standard_info_bot != Some(bot_user_id) {

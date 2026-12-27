@@ -2,7 +2,7 @@
 //! widget apart from its runtime. The runtime itself (the QuickJS sandbox,
 //! the litehtml renderer and Quill's painter) is `src/ui/widget_runtime/`;
 //! the bubble is `src/ui/widget_bubble.rs`. Telegram Desktop's behaviour and
-//! the design: docs/decisions/message-widgets.md.
+//! the design:
 #![deny(clippy::indexing_slicing)]
 
 pub mod link;
@@ -50,6 +50,10 @@ impl WidgetKey {
         }
     }
 }
+
+/// Whether this build can run widgets. The runtime is left out, so a widget
+/// message is a notice and there is no switch.
+pub const RUNTIME: bool = false;
 
 /// Whether message widgets run at all, for the whole app. A widget is a
 /// program a bot sends: it runs inside Quill, so a flaw in the widget

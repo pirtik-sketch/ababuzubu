@@ -315,8 +315,6 @@
 "qll_chat_public_chats" = "公開聊天";
 "qll_chat_put_the_cursor_inside_a" = "請先把游標放進程式碼區塊裡。";
 "qll_chat_widget_failed" = "這個小工具啟動不了。";
-"qll_chat_widgets_off_title" = "小工具已關閉";
-"qll_chat_widgets_off_text" = "這則訊息帶有小工具，那是機器人寫的小程式。除非你開啟，否則 Ababuzubü 不會執行小工具。";
 "qll_chat_widgets_turn_on" = "開啟小工具…";
 "qll_chat_widgets_warning_title" = "要執行機器人的小工具嗎？";
 "qll_chat_widgets_warning_what" = "小工具是機器人作者寫的程式。開啟之後，每個聊天裡的小工具都會在 Ababuzubü 裡、在這台電腦上執行，而且套用到你所有的帳號。";

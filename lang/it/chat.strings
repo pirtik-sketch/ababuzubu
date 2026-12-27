@@ -318,8 +318,6 @@
 "qll_chat_public_chats" = "Chat pubbliche";
 "qll_chat_put_the_cursor_inside_a" = "Prima posiziona il cursore all’interno di un blocco di codice.";
 "qll_chat_widget_failed" = "Impossibile avviare questo widget.";
-"qll_chat_widgets_off_title" = "I widget sono disattivati";
-"qll_chat_widgets_off_text" = "Questo messaggio contiene un widget, un piccolo programma del bot. Ababuzubü non esegue i widget a meno che tu non li attivi.";
 "qll_chat_widgets_turn_on" = "Attiva i widget…";
 "qll_chat_widgets_warning_title" = "Eseguire i widget dei bot?";
 "qll_chat_widgets_warning_what" = "Un widget è un programma scritto da chi gestisce il bot. Attivando i widget, ogni widget di ogni chat potrà essere eseguito in Ababuzubü, su questo computer, per tutti i tuoi account.";

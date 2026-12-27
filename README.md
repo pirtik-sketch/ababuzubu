@@ -1,7 +1,9 @@
 # Ababuzubü
 
 Windows için tek dosyalık, resmî olmayan Telegram masaüstü istemcisi. Rust ile yazılmıştır.
-Telegram ile bağlantılı değildir.
+Telegram API'sini kullanır ve Telegram ekosisteminin parçasıdır, ama Telegram ile bağlantılı değildir.
+
+**[Son sürümü indir](https://github.com/pirtik-sketch/ababuzubu/releases/latest)** (Windows 10 veya üstü, 64 bit, beta)
 
 Lisans: [LICENSE](LICENSE) · Açık kaynak bildirimleri: [THIRD_PARTY.md](THIRD_PARTY.md)
 

@@ -454,7 +454,7 @@
 "qll_chat_put_the_cursor_inside_a" = "Put the cursor inside a code block first.";
 "qll_chat_widget_failed" = "This widget couldn't start.";
 "qll_chat_widgets_off_title" = "Widgets are off";
-"qll_chat_widgets_off_text" = "This message has a widget, a small program from the bot. Ababuzubü doesn't run widgets unless you turn them on.";
+"qll_chat_widgets_off_text" = "This message has a widget, a small program from the bot. Ababuzubü does not run widgets.";
 "qll_chat_widgets_turn_on" = "Turn On Widgets…";
 "qll_chat_widgets_warning_title" = "Run widgets from bots?";
 "qll_chat_widgets_warning_what" = "A widget is a program written by whoever runs the bot. Turning widgets on lets every widget in every chat run inside Ababuzubü, on this computer, for all your accounts.";

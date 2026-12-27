@@ -50,7 +50,6 @@ mod topic_states;
 pub(in crate::ui) mod video_avatar;
 pub(in crate::ui) mod video_fixtures;
 mod video_userpics;
-mod widgets;
 
 use quill::composer::{AttachmentKind, ComposerAttachment};
 

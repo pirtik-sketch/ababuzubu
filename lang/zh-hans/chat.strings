@@ -315,8 +315,6 @@
 "qll_chat_public_chats" = "公开聊天";
 "qll_chat_put_the_cursor_inside_a" = "先把光标放进一个代码块里。";
 "qll_chat_widget_failed" = "这个小部件没能启动。";
-"qll_chat_widgets_off_title" = "小部件已关闭";
-"qll_chat_widgets_off_text" = "这条消息带一个小部件，也就是机器人给的一小段程序。除非你打开，Ababuzubü 不会运行小部件。";
 "qll_chat_widgets_turn_on" = "打开小部件…";
 "qll_chat_widgets_warning_title" = "要运行机器人给的小部件吗？";
 "qll_chat_widgets_warning_what" = "小部件是运营这个机器人的人写的程序。打开以后，每个聊天里的每个小部件都能在 Ababuzubü 里、在这台电脑上、在你所有账号下运行。";

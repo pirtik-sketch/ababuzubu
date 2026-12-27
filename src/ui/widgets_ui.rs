@@ -3,7 +3,7 @@
 //! their runtimes said (frames, heights, links, storage, queries, copies,
 //! public data polls) and TDLib's answers. Every change lands in
 //! `WidgetsUi` and the bubble draws from it (`ui/widget_bubble.rs`).
-//! Telegram Desktop's behaviour, described: docs/decisions/message-widgets.md.
+//! Telegram Desktop's behaviour, described:
 #![deny(clippy::indexing_slicing)]
 
 use super::app::QuillApp;
