@@ -1,0 +1,219 @@
+name: Ababuzubu Windows
+# Builds Ababuzubu.exe, one file. Needs the repository secrets TELEGRAM_API_ID
+# and TELEGRAM_API_HASH (https://my.telegram.org).
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Publish the exe as a GitHub release'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: check the Telegram credentials
+        env:
+          HAVE: ${{ secrets.TELEGRAM_API_ID != '' && secrets.TELEGRAM_API_HASH != '' }}
+        run: |
+          [ "$HAVE" = true ] || { echo "::error::Add the repository secrets TELEGRAM_API_ID and TELEGRAM_API_HASH (Settings > Secrets and variables > Actions)."; exit 1; }
+      # Year.MonthDay.Run without leading zeros: valid semver, always rising.
+      - id: version
+        run: echo "version=$(date -u +%Y.%-m%d).${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+  calls:
+    needs: prepare
+    uses: ./.github/workflows/quill-calls.yml
+    with:
+      targets: windows-x86_64
+      mode: build
+
+  app:
+    needs: prepare
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+      - uses: Swatinem/rust-cache@v2
+      - name: build the app
+        env:
+          ABABUZUBU_REPO: ${{ github.repository }}
+          QUILL_RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+          QUILL_BUILD_TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          QUILL_BUILD_TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        run: cargo build --release --features ui --locked
+      - name: build the mini-app helper
+        run: cargo build --release --locked -p quill-webview
+      - uses: actions/upload-artifact@v7
+        with:
+          name: part-app
+          path: |
+            target/release/quill.exe
+            target/release/quill-cli.exe
+            target/release/quill-webview.exe
+          retention-days: 3
+          if-no-files-found: error
+
+  # Separate from the build: a failing test is reported and does not hold
+  # back the exe.
+  tests:
+    needs: prepare
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --no-default-features --locked --no-fail-fast
+
+  tdlib:
+    needs: prepare
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - id: cache
+        uses: actions/cache@v6
+        with:
+          path: native/prefix
+          key: tdlib-windows-mt-${{ runner.arch }}-${{ hashFiles('src/pins.rs', 'scripts/build-tdlib-windows.ps1', 'scripts/windows-common.ps1', 'native/patches/*') }}
+      - name: build TDLib
+        if: steps.cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: scripts/build-tdlib-windows.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: part-tdlib
+          path: native/prefix/bin/tdjson.dll
+          retention-days: 3
+          if-no-files-found: error
+
+  ffmpeg:
+    needs: prepare
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - id: cache
+        uses: actions/cache@v6
+        with:
+          path: vendor/ffmpeg/prefix
+          key: ffmpeg-windows-${{ runner.arch }}-${{ hashFiles('scripts/build-ffmpeg.sh', 'scripts/dav1d.sh', 'native/quillvideo/*') }}
+      - uses: msys2/setup-msys2@v2
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          msystem: UCRT64
+          update: false
+          install: >-
+            git make diffutils
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-meson
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-nasm
+            mingw-w64-ucrt-x86_64-zlib
+      - name: build FFmpeg
+        if: steps.cache.outputs.cache-hit != 'true'
+        shell: msys2 {0}
+        run: bash scripts/build-ffmpeg.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: part-ffmpeg
+          path: |
+            vendor/ffmpeg/prefix/bin/*.dll
+            vendor/ffmpeg/prefix/bin/ffmpeg.exe
+            vendor/ffmpeg/prefix/bin/ffprobe.exe
+            vendor/ffmpeg/prefix/share/quillvideo/*
+          retention-days: 3
+          if-no-files-found: error
+
+  exe:
+    needs: [prepare, calls, app, tdlib, ffmpeg]
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+      - uses: actions/download-artifact@v8
+        with:
+          name: part-app
+          path: target/release
+      - uses: actions/download-artifact@v8
+        with:
+          name: part-tdlib
+          path: native/prefix/bin
+      - uses: actions/download-artifact@v8
+        with:
+          name: quill-calls-windows-x86_64
+          path: vendor/quill-calls
+      - uses: actions/download-artifact@v8
+        with:
+          name: part-ffmpeg
+          path: vendor/ffmpeg/prefix
+      - name: assemble the package and check its DLLs
+        shell: pwsh
+        run: scripts/windows-package.ps1
+      - name: build the single exe
+        shell: pwsh
+        run: onefile/build.ps1 -Version $env:VERSION
+      - name: start it from an empty folder
+        shell: pwsh
+        env:
+          ABABUZUBU_WAIT: '1'
+        run: |
+          . scripts/windows-common.ps1
+          $dir = Join-Path $env:RUNNER_TEMP 'one file'
+          New-Item -ItemType Directory $dir | Out-Null
+          Copy-Item dist/Ababuzubu.exe $dir
+          $exe = Join-Path $dir 'Ababuzubu.exe'
+          $version = Invoke-QuillExe $exe @('--version')
+          if ($version -ne "Ababuzubu $env:VERSION") { throw "unexpected --version output: $version" }
+          $credentials = Invoke-QuillExe $exe @('--embedded-credentials')
+          if ($credentials -ne 'embedded') { throw "credentials: $credentials" }
+          $runtime = @(Get-ChildItem "$env:LOCALAPPDATA/Ababuzubu/runtime" -Directory)
+          if ($runtime.Count -ne 1) { throw "expected one unpacked version, found $($runtime.Count)" }
+          pwsh -NoProfile -File scripts/check-bundle-load.ps1 $runtime[0].FullName
+          if ($LASTEXITCODE -ne 0) { throw 'a bundled DLL does not load' }
+          $probe = Invoke-QuillExe $exe @('--video-probe', (Resolve-Path tests/fixtures/clip-h264-aac.mp4).Path)
+          if ($probe -notmatch 'frames=10') { throw "video probe: $probe" }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Ababuzubu
+          path: dist/Ababuzubu.exe
+          if-no-files-found: error
+      - name: publish the release
+        if: inputs.release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v$env:VERSION" dist/Ababuzubu.exe --title "Ababuzubü $env:VERSION" --generate-notes --target $env:GITHUB_SHA

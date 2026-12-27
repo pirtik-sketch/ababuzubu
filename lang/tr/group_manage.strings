@@ -1,0 +1,6 @@
+// group_manage: Türkçe.
+"qll_people_upgrade_supergroup_sure" = "\"{title}\" süper gruba yükseltilsin mi? Eski grup devre dışı kalır ve üyeleri yenisine taşınır. Bu işlem geri alınamaz.";
+"qll_people_secret_passcode_about" = "Ek bir parola belirlersen {name} sohbetine her girişte onu yazman gerekir. Mesaj önizlemesi sohbetler sayfasında gizlenir.\n\nNot: parolayı unutursan bu sohbetin içeriği kaybolur.\n\nGenel bir parola istiyorsan Ayarlar > Gizlilik ve Güvenlik > Parola Kilidi'ni kullan.";
+"qll_people_set_photo_button" = "Fotoğraf Belirle";
+"qll_people_photo_suggested" = "Fotoğraf önerildi";
+"qll_people_photo_reset_done" = "Fotoğraf sıfırlandı";

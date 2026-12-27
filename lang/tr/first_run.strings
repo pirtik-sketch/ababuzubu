@@ -1,0 +1,15 @@
+// first_run: Türkçe.
+"qll_first_run_notice_title" = "Ababuzubü deneyseldir";
+"qll_first_run_notice_early" = "Ababuzubü geliştirmenin erken aşamasında. Hatalar, eksik özellikler ve sürümler arası değişiklikler olabilir.";
+"qll_first_run_notice_risk" = "Olduğu gibi, hiçbir garanti verilmeden sunulur. Kullanım riski sana aittir; geliştiricileri herhangi bir kayıp veya zarardan sorumlu değildir.";
+"qll_first_run_welcome" = "Ababuzubü'ye hoş geldin";
+"qll_first_run_open_title" = "Açık kaynak";
+"qll_first_run_open_body" = "Kod açık kaynak ve MIT lisanslı.";
+"qll_first_run_native_title" = "Masaüstüne özgü";
+"qll_first_run_native_body" = "Rust ile yazıldı, GPU ile çiziliyor.";
+"qll_first_run_telegram_title" = "Sohbetler, aramalar ve hikâyeler";
+"qll_first_run_telegram_body" = "Gruplar, kanallar, sesli ve görüntülü aramalar, hikâyeler ve yan yana birden çok hesap.";
+"qll_first_run_replay" = "Karşılama tanıtımını göster";
+"qll_first_run_style_title" = "Bir düzen seç";
+"qll_first_run_style_later" = "Bunu Ayarlar › Görünüm'den değiştirebilirsin.";
+"qll_first_run_style_wallpaper_later" = "Giriş yaptıktan sonra görünür.";

@@ -1,0 +1,3 @@
+// new_chat: Türkçe.
+"qll_new_chat_failed" = "Sohbet oluşturulamadı: {reason}";
+"qll_new_chat_photo_failed" = "Sohbet oluşturuldu ama fotoğrafı ayarlanamadı.";

@@ -1,0 +1,11 @@
+[package]
+name = "quill-panic-guard"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+description = "The one per-thread count of running panic guards, shared by Ababuzubü and its vendored GPUI platform crates"
+publish = false
+
+[lints]
+workspace = true

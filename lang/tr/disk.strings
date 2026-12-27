@@ -1,0 +1,15 @@
+// disk: Türkçe.
+"qll_disk_almost_full" = "Disk neredeyse dolu. Otomatik indirmeler duraklatıldı.";
+"qll_disk_full_title" = "Disk dolu";
+"qll_disk_full_body" = "Ababuzubü verilerini korumak için bağlantısını kapattı; yeterli yer açılınca yeniden bağlanacak.\n\nBağlantı yokken önbellek temizlenemez, bu yüzden önce Ababuzubü dışında yer aç. Yeniden bağlanınca Ayarlar › Veri ve Depolama'dan önbelleği temizleyebilirsin.";
+"qll_disk_full_sizes" = "Kullanılabilir: {free}\nGerekli: {needed}";
+"qll_disk_full_needed" = "Gerekli: {needed}";
+"qll_disk_full_last_time" = "Disk doluydu. Ababuzubü'nün çalışmaya devam etmesi için yer aç.";
+"qll_disk_unwritable_title" = "Ababuzubü verilerine yazılamıyor";
+"qll_disk_unwritable_body" = "Ababuzubü verilerini korumak için bağlantısını kapattı, çünkü verilerin bulunduğu disk eksik veya salt okunur.\n\nDiski yeniden bağla veya hatalara karşı kontrol et. Tekrar yazılabildiğinde Ababuzubü kendiliğinden bağlanır.";
+"qll_disk_full_in_call" = "Disk dolu. Arama bitince Ababuzubü'nün bağlantısı kesilecek.";
+"qll_disk_full_notice" = "Ababuzubü verilerini korumak için bağlantıyı kesti. Yer açınca kendiliğinden bağlanır.";
+"qll_disk_unwritable_notice" = "Ababuzubü verilerini korumak için bağlantıyı kesti. Verilerin bulunduğu disk eksik veya salt okunur.";
+"qll_disk_show_cached_files" = "Önbellekteki dosyaları göster";
+"qll_disk_download_no_room" = "Bu indirmeyi tamamlamak için yeterli yer yok. Yer açınca kendiliğinden devam eder.";
+"qll_disk_database_size" = "Mesaj veritabanı: {size}. Sohbetlerin internetsiz açılması için tutulur; önbelleği temizlemek onu silmez.";

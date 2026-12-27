@@ -1,0 +1,12 @@
+// language: Türkçe.
+"qll_translate_chats_hint" = "Sohbetin üstünde, tüm konuşmayı çevirmeyi öneren bir çubuk göster.";
+"qll_language_beta_title" = "Beta";
+"qll_language_beta_about" = "Telegram topluluğunun hâlâ üzerinde çalıştığı çeviriler. Henüz çevrilmeyen metinler İngilizce kalır.";
+"qll_language_translated_percent" = "%{percent} çevrildi";
+"qll_translate_chats_premium" = "Sohbetlerin tamamını çevirmek için Telegram Premium gerekir.";
+"qll_language_link_looking_up" = "Dil aranıyor…";
+"qll_language_link_progress" = "İlerleme";
+"qll_language_link_status" = "Durum";
+"qll_language_link_beta" = "Beta";
+"qll_language_link_about" = "Ababuzubü arayüzünü {lang_name} diline geçirecek. Henüz çevrilmeyen metinler İngilizce kalır. İstediğin zaman Ayarlar → Dil bölümünden geri dönebilirsin.";
+"qll_language_link_already" = "Ababuzubü zaten bu dili kullanıyor. İstediğin zaman Ayarlar → Dil bölümünden başka bir dil seçebilirsin.";

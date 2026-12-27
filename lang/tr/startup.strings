@@ -1,0 +1,12 @@
+// startup: Türkçe.
+"qll_startup_failed_title" = "Bu hesap açılamadı";
+"qll_startup_wrong_key" = "Kayıtlı anahtar yerel verilerini açmıyor. Bilgisayarı geri yüklediysen veya verilerini taşıdıysan anahtarı da geri yükleyip tekrar dene.";
+"qll_startup_data_folder" = "Ababuzubü veri klasörünü okuyamıyor veya klasöre yazamıyor. Diskin bağlı olduğunu, boş yer bulunduğunu ve klasörü kullanma iznin olduğunu kontrol et.";
+"qll_startup_key_locked" = "Ababuzubü yerel verilerini koruyan anahtarı alamadı. Sistem sorduğunda erişime izin ver ve tekrar dene.";
+"qll_startup_key_unreadable" = "Ababuzubü yerel verilerini koruyan anahtarı okuyamadı.";
+"qll_startup_key_missing" = "Yerel verilerini koruyan anahtar eksik. Bilgisayarı geri yüklediysen veya verilerini taşıdıysan anahtarı da geri yükleyip tekrar dene.";
+"qll_startup_library" = "Ababuzubü'nün bir parçası eksik veya bozuk. Uygulamayı yeniden indir.";
+"qll_startup_no_thread" = "Bilgisayarın, Ababuzubü'nün ihtiyaç duyduğu bir arka plan görevini başlatmayı reddetti. Bazı uygulamaları kapatıp tekrar dene.";
+"qll_startup_close_unconfirmed" = "Ababuzubü bu hesabın son bağlantısının kapandığını doğrulayamadı. Bu hesabı kullanmak için uygulamadan çıkıp yeniden aç.";
+"qll_startup_owner_stuck_title" = "Ababuzubü yanıt vermiyor";
+"qll_startup_owner_stuck_body" = "Ababuzubü zaten çalışıyor ama yanıt vermedi. Uygulamayı zorla kapatıp yeniden aç.";

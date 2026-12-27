@@ -1,0 +1,26 @@
+// service: Türkçe.
+"qll_service_upgraded_to" = "Bu grup süper gruba yükseltildi";
+"qll_service_upgraded_from" = "«{title}» grubu süper gruba yükseltildi";
+"qll_service_topic_icon_changed" = "{from} konu simgesini değiştirdi";
+"qll_service_topic_edited" = "Konu düzenlendi";
+"qll_service_users_shared" = "{users} kişilerini {chat} ile paylaştın";
+"qll_service_web_app" = "Uygulama";
+"qll_service_suggested_birthday_me" = "{user} için doğum tarihi eklemesini öneriyorsun: {date}";
+"qll_service_suggested_birthday" = "{user} doğum tarihini eklemeni öneriyor: {date}";
+"qll_service_passport_received" = "Telegram Passport verileri alındı";
+"qll_service_webapp_data_received" = "\"{text}\" düğmesinden veri alındı.";
+"qll_service_paid_media" = "Ücretli medya · {stars}";
+"qll_service_pinned_message" = "bir mesaj";
+"qll_service_a_chat" = "bir sohbet";
+"qll_service_gift_upgrade_for" = "{name} adlı kişinin hediyesi için {cost} değerinde yükseltme gönderdin.";
+"qll_service_gift_sold_named" = "{name} hediyesini {cost} karşılığında sattın.";
+"qll_service_gift_sold_named_other" = "{user}, {name} hediyesini {cost} karşılığında sattı.";
+"qll_service_offer_declined_me" = "{name} için gelen {cost} tutarındaki satın alma teklifini reddettin.";
+"qll_service_giveaway_stars#one" = "Çekiliş: {count} kazanana {amount}";
+"qll_service_giveaway_stars#other" = "Çekiliş: {count} kazanana {amount}";
+"qll_service_giveaway_premium#one" = "Çekiliş: {months} için {count} Telegram Premium aboneliği";
+"qll_service_giveaway_premium#other" = "Çekiliş: {months} için {count} Telegram Premium aboneliği";
+"qll_service_todo_marked_both" = "{from}, {done} görevini yapıldı, {not_done} görevini yapılmadı olarak işaretledi.";
+"qll_service_todo_marked_both_self" = "{done} görevini yapıldı, {not_done} görevini yapılmadı olarak işaretledin.";
+"qll_service_stake_nothing" = "{from} hiçbir şey kazanamadı";
+"qll_service_stake_nothing_you" = "Hiçbir şey kazanamadın";

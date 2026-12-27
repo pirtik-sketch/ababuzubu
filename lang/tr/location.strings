@@ -1,0 +1,15 @@
+// location: Türkçe.
+"qll_location_venues_failed" = "Yerler yüklenemedi.";
+"qll_location_venues_retry" = "Tekrar dene";
+"qll_location_denied" = "Ababuzubü'nün konumunu kullanma izni yok. Sistemin gizlilik ayarlarından izin ver veya haritayı bir yere sürükle.";
+"qll_location_unavailable" = "Konumun şu anda alınamıyor. Haritayı bir yere sürükle.";
+"qll_location_my_location" = "Konumumu göster";
+"qll_location_map" = "Harita. İğneyi taşımak için sürükle.";
+"qll_location_close_search" = "Aramayı kapat";
+"qll_location_request_title" = "Konumunu paylaş";
+"qll_location_request_text" = "Mevcut konumunu {bot_name} ile paylaşmak istiyor musun?";
+"qll_location_request_locating" = "Konumun bulunuyor…";
+"qll_location_request_denied" = "Ababuzubü'nün konumunu kullanma izni yok. Sistemin gizlilik ayarlarından izin verip tekrar dene.";
+"qll_location_request_unavailable" = "Konumun şu anda alınamıyor. Birazdan tekrar dene.";
+"qll_location_request_retry" = "Tekrar Dene";
+"qll_location_request_bot_only" = "Konumunu yalnızca bir bot isteyebilir";

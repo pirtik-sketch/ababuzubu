@@ -1,0 +1,18 @@
+// search: Türkçe.
+"qll_search_voice" = "Ses";
+"qll_search_date_any" = "Herhangi bir zaman";
+"qll_search_date_week" = "Son hafta";
+"qll_search_date_month" = "Son ay";
+"qll_search_date_year" = "Son yıl";
+"qll_search_date_older" = "Daha eski";
+"qll_search_hint_chats" = "Sohbet ve mesajlarda aramak için yaz.";
+"qll_search_hint_channels" = "Kanallarda aramak için yaz.";
+"qll_search_hint_posts" = "Herkese açık kanalların gönderilerinde aramak için yaz.";
+"qll_search_none_photos" = "Gösterilecek fotoğraf yok.";
+"qll_search_none_videos" = "Gösterilecek video yok.";
+"qll_search_none_downloads" = "Henüz indirme yok.";
+"qll_search_none_links" = "Gösterilecek bağlantı yok.";
+"qll_search_none_files" = "Gösterilecek dosya yok.";
+"qll_search_none_music" = "Gösterilecek müzik yok.";
+"qll_search_none_voice" = "Gösterilecek sesli mesaj yok.";
+"qll_business_start_page_how" = "Nasıl?";

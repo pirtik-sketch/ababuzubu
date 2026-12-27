@@ -1,0 +1,4 @@
+// sharing: Türkçe.
+"qll_sharing_answer_failed" = "İstek yanıtlanamadı";
+"qll_start_files_dropped#one" = "{count} dosya eklenmedi: aynı anda çok fazla dosya gönderildi.";
+"qll_start_files_dropped#other" = "{count} dosya eklenmedi: aynı anda çok fazla dosya gönderildi.";

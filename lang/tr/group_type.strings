@@ -1,0 +1,6 @@
+// group_type: Türkçe.
+"qll_group_type_link_check_failed" = "Bu bağlantı kontrol edilemedi. Tekrar denemek için Kaydet'e bas.";
+"qll_group_type_revoke_failed" = "Bağlantı iptal edilemedi";
+"qll_group_upgraded_link_not_saved" = "Grup yükseltildi ama bağlantısı kaydedilemedi";
+"qll_group_ownership_check_failed" = "Sahipliği devredip devredemeyeceğin kontrol edilemedi: {reason}";
+"qll_group_setting_change_failed" = "Grup ayarı değiştirilemedi (hata {code})";

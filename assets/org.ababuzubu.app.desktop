@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Ababuzubü
+Comment=Unofficial Telegram desktop client
+Exec=quill %u
+Icon=quill
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.ababuzubu.app
+Categories=Network;Chat;
+MimeType=x-scheme-handler/tg;
+Actions=quit;
+
+[Desktop Action quit]
+Name=Quit Ababuzubü
+Exec=quill --quit
+Icon=application-exit
