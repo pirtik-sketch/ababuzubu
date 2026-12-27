@@ -11,7 +11,7 @@ fn invite_link_parses_all_fields() {
     match env.payload {
         EnvelopePayload::Groups(GroupsPayload::ChatInviteLink { link }) => {
             assert_eq!(link.invite_link, "https://t.me/+paid");
-            assert_eq!(link.name, "Ababuzubü");
+            assert_eq!(link.name, "Quill");
             assert_eq!(link.creator_user_id, 101);
             assert_eq!(link.date, 1_700_000_000);
             assert_eq!(link.edit_date, 1_700_000_001);

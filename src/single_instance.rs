@@ -708,8 +708,11 @@ mod tests {
     #[test]
     fn windows_root_keys_ignore_case_slashes_and_verbatim_prefix() {
         let a = super::windows_root_key(r"C:\Users\Me\AppData\Ababuzubü");
-        assert_eq!(a, super::windows_root_key(r"c:\users\me\appdata\quill\"));
-        assert_eq!(a, super::windows_root_key("c:/users/me/appdata/quill"));
+        assert_eq!(
+            a,
+            super::windows_root_key(r"c:\users\me\appdata\ababuzubü\")
+        );
+        assert_eq!(a, super::windows_root_key("c:/users/me/appdata/ababuzubü"));
         assert_eq!(
             a,
             super::windows_root_key(r"\\?\C:\Users\Me\AppData\Ababuzubü")
