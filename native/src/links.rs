@@ -9,9 +9,9 @@
 //! `oxi-poll:`, and `oxi-tag:` are handled here; everything else opens in the
 //! browser.
 
-use oxigram_core::actions;
-use oxigram_core::tr;
-use oxigram_core::store::chats::{Entity, MessageRow};
+use ababuzubu_core::actions;
+use ababuzubu_core::tr;
+use ababuzubu_core::store::chats::{Entity, MessageRow};
 
 use crate::{format, run, tg, ui, with_app};
 
@@ -574,7 +574,7 @@ fn open(target: &str) {
     }
 }
 
-/// t.me/name and tg://resolve?domain=name open the chat in Oxigram; other
+/// t.me/name and tg://resolve?domain=name open the chat in Ababuzubü; other
 /// addresses go to the browser.
 pub fn open_url(url: &str) {
     if let Some(name) = telegram_username(url) {

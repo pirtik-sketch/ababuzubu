@@ -4,9 +4,9 @@
 
 use std::cell::RefCell;
 
-use oxigram_core::chats::{self, Folder};
-use oxigram_core::store::chats::DialogRow;
-use oxigram_core::tr;
+use ababuzubu_core::chats::{self, Folder};
+use ababuzubu_core::store::chats::DialogRow;
+use ababuzubu_core::tr;
 use slint::{ModelRc, VecModel};
 
 use crate::{AppWindow, FolderTab, run, tg, ui, with_app};

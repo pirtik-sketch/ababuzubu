@@ -592,6 +592,29 @@ pub async fn composer_thumbnail(tg: &Telegram, media: &ComposerMedia) -> Result<
     Ok(path.to_string_lossy().into_owned())
 }
 
+/// Sends a recorded voice message: Ogg Opus bytes, its length and waveform.
+pub async fn send_voice(
+    tg: &Telegram,
+    peer_id: i64,
+    reply_to: Option<i32>,
+    bytes: Vec<u8>,
+    seconds: u64,
+    waveform: Vec<u8>,
+) -> Result<MessageRow, UiError> {
+    let handles = tg.handles().await?;
+    let peer = resolve_peer(&handles, peer_id).await?;
+    let uploaded = upload(tg, &handles, "voice.ogg", "voice", bytes).await?;
+    let message = grammers_client::message::InputMessage::new()
+        .reply_to(reply_to)
+        .mime_type("audio/ogg")
+        .document(uploaded)
+        .attribute(grammers_client::media::Attribute::Voice {
+            duration: std::time::Duration::from_secs(seconds),
+            waveform: Some(waveform),
+        });
+    send_and_cache(&handles, peer_id, peer, message).await
+}
+
 pub async fn send_picker_media(
     tg: &Telegram,
     peer_id: i64,

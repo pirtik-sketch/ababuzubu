@@ -5,9 +5,9 @@
 use std::cell::Cell;
 use std::time::{Duration, Instant};
 
-use oxigram_core::login::CodeSent;
-use oxigram_core::tr;
-use oxigram_core::tg::UiState;
+use ababuzubu_core::login::CodeSent;
+use ababuzubu_core::tr;
+use ababuzubu_core::tg::UiState;
 
 use crate::{AppWindow, run, show_state_quiet, tg, ui};
 

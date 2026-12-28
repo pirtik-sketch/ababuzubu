@@ -1,4 +1,4 @@
-// Oxigram's native window. All state lives in Rust (src/main.rs); this file
+// Ababuzubü's native window. All state lives in Rust (src/main.rs); this file
 // only lays it out. Sizes and colors follow the dark theme of the WebView
 // build (src/app.css, views/DialogList.svelte, views/Chat.svelte).
 
@@ -163,6 +163,8 @@ export struct MediaCell {
     // "1:05" or "GIF", top left
     badge: string,
     play: bool,
+    // An animated sticker: the picture comes from Stickers.frame
+    animated: bool,
     // Rounded corners: top-left, top-right, bottom-left, bottom-right
     tl: bool,
     tr: bool,
@@ -267,7 +269,7 @@ export struct MessageItem {
     multiline: bool,
     // Own text message: "Изменить" in its menu
     can-edit: bool,
-    // The post in Telegram, for what Oxigram cannot draw (`media` says what)
+    // The post in Telegram, for what Ababuzubü cannot draw (`media` says what)
     media-link: string,
     // Inline buttons (bots, channels)
     buttons: [ButtonRow],
@@ -337,6 +339,14 @@ export global Player {
 // Colours of the dark and the light look (the light one as in the WebView
 // build), and the text scale. Rust sets `light` and `scale` from the
 // settings at start and when they change.
+// Animated stickers: a visible cell asks for its frame on every tick.
+export global Stickers {
+    in-out property <int> tick;
+    in property <bool> playing;
+    pure callback frame(int, int) -> image;
+    callback advance();
+}
+
 export global Theme {
     in-out property <bool> light: false;
     in-out property <bool> webk: true;
@@ -1236,7 +1246,7 @@ component MediaBox inherits Rectangle {
         if c.state == 2: Image {
             width: parent.width;
             height: parent.height;
-            source: c.image;
+            source: c.animated ? Stickers.frame(c.id, Stickers.tick) : c.image;
             image-fit: fill;
         }
         if c.state == 3 || c.state == 4: Text {
@@ -2268,7 +2278,7 @@ component LoginCard inherits Rectangle {
                     padding: 24px;
                     spacing: 14px;
                     Text {
-                        text: root.stage == "keys" ? @tr("Telegram API keys") : root.stage == "phone" ? @tr("Sign in to Telegram") : root.stage == "code" ? @tr("Confirmation code") : root.stage == "password" ? @tr("Cloud password") : root.stage == "locked" ? @tr("Oxigram is locked") : root.stage == "qr" ? @tr("Sign in with a QR code") : "Oxigram";
+                        text: root.stage == "keys" ? @tr("Telegram API keys") : root.stage == "phone" ? @tr("Sign in to Telegram") : root.stage == "code" ? @tr("Confirmation code") : root.stage == "password" ? @tr("Cloud password") : root.stage == "locked" ? @tr("Ababuzubü is locked") : root.stage == "qr" ? @tr("Sign in with a QR code") : "Ababuzubü";
                         color: Theme.text;
                         font-size: 18px;
                         font-weight: 600;
@@ -2297,7 +2307,7 @@ component LoginCard inherits Rectangle {
                     if root.stage == "keys": VerticalLayout {
                         spacing: 14px;
                         Text {
-                            text: @tr("Oxigram works only with your own keys. Get an api_id and api_hash at my.telegram.org → API development tools.");
+                            text: @tr("Ababuzubü works only with your own keys. Get an api_id and api_hash at my.telegram.org → API development tools.");
                             color: Theme.dim;
                             wrap: word-wrap;
                             width: root.text-width;
@@ -3087,13 +3097,6 @@ component SettingsPanel inherits Rectangle {
     callback cycle-auto-lock();
     callback lock-now();
     // Updates, in "О программе"
-    in property <string> update-version;
-    in property <string> update-status;
-    in property <bool> update-busy;
-    in property <float> update-progress;
-    callback update-check();
-    callback update-install();
-    callback update-notes();
     // "О программе": GitHub, slint.dev
     callback open-url(string);
     in property <string> name;
@@ -3337,7 +3340,7 @@ component SettingsPanel inherits Rectangle {
                     spacing: 10px;
                     Text {
                         text: root.passcode-on
-                            ? @tr("Oxigram data on this computer is encrypted. It can't be read without the code; when locked, Oxigram disconnects from Telegram.")
+                            ? @tr("Ababuzubü data on this computer is encrypted. It can't be read without the code; when locked, Ababuzubü disconnects from Telegram.")
                             : @tr("The passcode encrypts the session, API keys and chat cache on this computer (Argon2id and ChaCha20-Poly1305). The code is stored only by you: a forgotten code can't be recovered.");
                         color: Theme.dim;
                         font-size: 13px;
@@ -3582,9 +3585,8 @@ component SettingsPanel inherits Rectangle {
                     padding-bottom: 6px;
                     for lang in [
                         { code: "", name: @tr("As in the system") },
+                        { code: "tr", name: "Türkçe" },
                         { code: "en", name: "English" },
-                        { code: "ru", name: "Русский" },
-                        { code: "uk", name: "Українська" },
                     ]: Rectangle {
                         height: 36px;
                         border-radius: 10px;
@@ -3630,35 +3632,6 @@ component SettingsPanel inherits Rectangle {
                             }
                         }
                     }
-                    Rectangle {
-                        height: 1px;
-                        background: Theme.webk ? #ffffff10 : Theme.border;
-                    }
-                    Rectangle {
-                        height: 36px;
-                        border-radius: 10px;
-                        background: suggest-lang-touch.has-hover ? Theme.hover : transparent;
-                        suggest-lang-touch := TouchArea {
-                            mouse-cursor: pointer;
-                            clicked => {
-                                root.language-open = false;
-                                root.open-url("https://github.com/Timon2306/oxigram/issues/new?title=Language%20request:%20");
-                            }
-                        }
-                        HorizontalLayout {
-                            padding-left: 54px;
-                            padding-right: 14px;
-                            spacing: 8px;
-                            Text {
-                                text: @tr("Suggest a language...");
-                                color: suggest-lang-touch.has-hover ? Theme.text : Theme.dim;
-                                font-size: 13px;
-                                vertical-alignment: center;
-                                horizontal-stretch: 1;
-                                overflow: elide;
-                            }
-                        }
-                    }
                 }
                 SettingsRow {
                     label: @tr("Text size");
@@ -3701,7 +3674,7 @@ component SettingsPanel inherits Rectangle {
                     padding: 12px;
                     spacing: 8px;
                     Text {
-                        text: "Oxigram " + root.version;
+                        text: "Ababuzubü " + root.version;
                         color: Theme.text;
                         font-size: 16px;
                         font-weight: 600;
@@ -3724,14 +3697,14 @@ component SettingsPanel inherits Rectangle {
                     }
 
                     Text {
-                        text: "github.com/Timon2306/oxigram";
+                        text: "github.com/pirtik-sketch/ababuzubu";
                         color: Theme.accent;
                         font-size: 14px;
                         height: 20px;
                         TouchArea {
                             mouse-cursor: pointer;
                             clicked => {
-                                root.open-url("https://github.com/Timon2306/oxigram");
+                                root.open-url("https://github.com/pirtik-sketch/ababuzubu");
                             }
                         }
                     }
@@ -3741,7 +3714,7 @@ component SettingsPanel inherits Rectangle {
                         about-bug-touch := TouchArea {
                             mouse-cursor: pointer;
                             clicked => {
-                                root.open-url("https://github.com/Timon2306/oxigram/issues");
+                                root.open-url("https://github.com/pirtik-sketch/ababuzubu/issues");
                             }
                         }
                         HorizontalLayout {
@@ -3766,60 +3739,8 @@ component SettingsPanel inherits Rectangle {
                     }
 
 
-                    // Updates: the check, then "Обновить" and "Что нового".
-                    Rectangle {
-                        height: 8px;
-                    }
-
                     Text {
-                        text: root.update-status != "" ? root.update-status : @tr("Updates");
-                        color: root.update-version != "" ? Theme.accent : Theme.dim;
-                        font-size: 14px;
-                        height: 20px;
-                        overflow: elide;
-                    }
-
-                    if root.update-busy && root.update-progress > 0: Rectangle {
-                        height: 4px;
-                        border-radius: 2px;
-                        background: Theme.input;
-                        Rectangle {
-                            x: 0;
-                            width: parent.width * max(0, min(1, root.update-progress));
-                            border-radius: 2px;
-                            background: Theme.accent;
-                        }
-                    }
-
-                    HorizontalLayout {
-                        spacing: 8px;
-                        height: 36px;
-                        if root.update-version == "": Button {
-                            kind: "ghost";
-                            text: @tr("Check for updates");
-                            enabled: !root.update-busy;
-                            clicked => {
-                                root.update-check();
-                            }
-                        }
-                        if root.update-version != "": Button {
-                            text: @tr("Update");
-                            enabled: !root.update-busy;
-                            clicked => {
-                                root.update-install();
-                            }
-                        }
-                        if root.update-version != "": Button {
-                            kind: "ghost";
-                            text: @tr("What's new");
-                            clicked => {
-                                root.update-notes();
-                            }
-                        }
-                    }
-
-                    Text {
-                        text: @tr("MIT license © Timon2306");
+                        text: "MIT © Timon2306 (Oxigram)";
                         color: Theme.dim;
                         font-size: 14px;
                         height: 20px;
@@ -3844,7 +3765,7 @@ component SettingsPanel inherits Rectangle {
 }
 
 export component AppWindow inherits Window {
-    in property <string> window-title: "Oxigram";
+    in property <string> window-title: "Ababuzubü";
     // Sign-in: where the code went, resending it, the QR code
     in property <string> code-hint;
     in property <string> resend-text;
@@ -3892,16 +3813,7 @@ export component AppWindow inherits Window {
     callback cycle-auto-lock();
     callback lock-now();
     // A newer release ("0.3.1"), its urgency ("patch", "major", "critical"), the check's state, the download's progress
-    in property <string> update-version;
-    in property <string> update-level: "patch";
-    in property <string> update-status;
-    in-out property <bool> update-busy;
-    in property <float> update-progress;
-    callback update-check();
-    callback update-install();
-    callback update-notes();
     // The badge: "О программе" in the settings
-    callback open-update();
     title: root.window-title;
     icon: @image-url("../icons/32x32.png");
     preferred-width: 960px;
@@ -3942,6 +3854,19 @@ export component AppWindow inherits Window {
     callback toggle-archive();
     // A row became visible and wants its photo.
     callback want-avatar(int);
+    // Voice message being recorded
+    in property <bool> voice-recording;
+    in property <string> voice-time;
+    callback voice-start();
+    callback voice-cancel();
+    callback voice-send();
+    Timer {
+        interval: 33ms;
+        running: Stickers.playing;
+        triggered => {
+            Stickers.advance();
+        }
+    }
 
     // Open chat
     in property <bool> chat-open;
@@ -4271,7 +4196,7 @@ export component AppWindow inherits Window {
         }
     }
 
-    // OXIGRAM_BENCH: scrolls the open chat up by itself, to measure the
+    // ABABUZUBU_BENCH: scrolls the open chat up by itself, to measure the
     // frame rate of scrolling (with SLINT_DEBUG_PERFORMANCE).
     in property <bool> bench;
     Timer {
@@ -4677,45 +4602,6 @@ export component AppWindow inherits Window {
                                 size: 20px * Theme.scale;
                                 stroke-width: 2px;
                                 commands: "M4 7h16M4 12h16M4 17h16";
-                            }
-                            // A newer version is out: a quiet dot.
-                            if root.update-version != "": Rectangle {
-                                x: parent.width - 11px;
-                                y: 6px;
-                                width: 7px;
-                                height: 7px;
-                                border-radius: 3.5px;
-                                background: root.update-level == "critical" ? #e5534b : root.update-level == "major" ? #3fb950 : Theme.accent;
-                            }
-                        }
-                    }
-                    // "↑ 0.3.1": opens "О программе" with the update.
-                    if !root.sidebar-mini && !root.show-archive && root.update-version != "": VerticalLayout {
-                        alignment: center;
-                        Rectangle {
-                            width: update-label.preferred-width + 16px;
-                            height: 24px;
-                            border-radius: 12px;
-                            border-width: 1px;
-                            border-color: root.update-level == "critical" ? #e5534b88 : root.update-level == "major" ? #3fb95077 : #5ea5e844;
-                            background: root.update-level == "critical"
-                                ? (update-touch.has-hover ? #e5534b55 : #e5534b33)
-                                : root.update-level == "major"
-                                    ? (update-touch.has-hover ? #3fb9504d : #3fb9502b)
-                                    : (update-touch.has-hover ? #2b5278 : #2b527888);
-                            update-touch := TouchArea {
-                                mouse-cursor: pointer;
-                                clicked => {
-                                    root.open-update();
-                                }
-                            }
-                            update-label := Text {
-                                text: "↑ " + root.update-version;
-                                color: root.update-level == "critical" ? #ff7b72 : root.update-level == "major" ? #56d364 : Theme.accent;
-                                font-size: 12px;
-                                font-weight: 600;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
                             }
                         }
                     }
@@ -6444,30 +6330,94 @@ export component AppWindow inherits Window {
 
                         VerticalLayout {
                             alignment: end;
-                            Rectangle {
+                            send-box := Rectangle {
                                 width: 40px;
                                 height: 40px;
                                 border-radius: 20px;
                                 property <bool> ready: composer.text != "";
-                                background: send-touch.has-hover && self.ready ? #74b3ee : Theme.accent;
-                                opacity: self.ready ? 1 : 0.5;
+                                // An empty composer records a voice message instead.
+                                property <bool> mic: !self.ready && root.bar-mode != "edit";
+                                background: send-touch.has-hover && (self.ready || self.mic) ? #74b3ee : Theme.accent;
+                                opacity: self.ready || self.mic ? 1 : 0.5;
                                 send-touch := TouchArea {
-                                    enabled: parent.ready;
+                                    enabled: send-box.ready || send-box.mic;
                                     mouse-cursor: pointer;
                                     clicked => {
-                                        root.send-text(composer.text);
+                                        if (send-box.mic) {
+                                            root.voice-start();
+                                        } else {
+                                            root.send-text(composer.text);
+                                        }
                                     }
                                     pointer-event(event) => {
-                                        if (event.button == PointerEventButton.right && event.kind == PointerEventKind.down) {
+                                        if (send-box.ready && event.button == PointerEventButton.right && event.kind == PointerEventKind.down) {
                                             root.send-menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
                                         }
                                     }
                                 }
-                                Icon {
+                                if !send-box.mic: Icon {
                                     x: 11px;
                                     size: 20px;
                                     tint: Theme.accent-text;
                                     commands: "M3 20.5v-7l10-1.5-10-1.5v-7L22 12 3 20.5z";
+                                }
+                                if send-box.mic: StrokeIcon {
+                                    x: 9px;
+                                    size: 22px;
+                                    stroke-width: 2px;
+                                    tint: Theme.accent-text;
+                                    commands: "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3";
+                                }
+                            }
+                        }
+                    }
+
+                    // Covers the composer while a voice message is recorded.
+                    if root.voice-recording: Rectangle {
+                        x: parent.side;
+                        y: parent.strip;
+                        width: parent.content-w;
+                        height: parent.height - parent.strip;
+                        background: Theme.raised;
+                        TouchArea { }
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            spacing: 10px;
+                            alignment: stretch;
+                            VerticalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    width: 10px;
+                                    height: 10px;
+                                    border-radius: 5px;
+                                    background: #e5534b;
+                                }
+                            }
+                            Text {
+                                text: root.voice-time;
+                                color: Theme.text;
+                                vertical-alignment: center;
+                                horizontal-stretch: 1;
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                Button {
+                                    width: 100px;
+                                    kind: "ghost";
+                                    text: @tr("Cancel");
+                                    clicked => {
+                                        root.voice-cancel();
+                                    }
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                Button {
+                                    width: 100px;
+                                    text: @tr("Send");
+                                    clicked => {
+                                        root.voice-send();
+                                    }
                                 }
                             }
                         }
@@ -7240,7 +7190,7 @@ export component AppWindow inherits Window {
                 padding-right: 14px;
                 height: 40px;
                 Text {
-                    text: "Oxigram " + root.version;
+                    text: "Ababuzubü " + root.version;
                     color: Theme.dim;
                     font-size: 12px;
                     vertical-alignment: center;
@@ -7257,7 +7207,7 @@ export component AppWindow inherits Window {
                             mouse-cursor: pointer;
                             clicked => {
                                 root.drawer-open = false;
-                                root.open-link("https://github.com/Timon2306/oxigram/issues");
+                                root.open-link("https://github.com/pirtik-sketch/ababuzubu/issues");
                             }
                         }
                         drawer-bug-row := HorizontalLayout {
@@ -7311,19 +7261,6 @@ export component AppWindow inherits Window {
         language-open <=> root.settings-language-open;
         select-language(code) => {
             root.select-language(code);
-        }
-        update-version: root.update-version;
-        update-status: root.update-status;
-        update-busy: root.update-busy;
-        update-progress: root.update-progress;
-        update-check => {
-            root.update-check();
-        }
-        update-install => {
-            root.update-install();
-        }
-        update-notes => {
-            root.update-notes();
         }
         proxy-summary: root.proxy-summary;
         text-size: root.text-size-label;

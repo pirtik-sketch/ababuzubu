@@ -2,8 +2,8 @@
 //! newest pinned message first; a click jumps to it and the bar moves on to
 //! the one pinned before it.
 
-use oxigram_core::chats;
-use oxigram_core::tr;
+use ababuzubu_core::chats;
+use ababuzubu_core::tr;
 use slint::SharedString;
 
 use crate::{AppWindow, format, run, tg, with_app};

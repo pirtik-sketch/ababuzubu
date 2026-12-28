@@ -1,19 +1,18 @@
 //! The interface language: English is the source, translations live in
-//! `native/translations/<lang>/LC_MESSAGES/oxigram-native.po`. The same
+//! `native/translations/<lang>/LC_MESSAGES/ababuzubu.po`. The same
 //! files serve both sides: Slint bundles them for `@tr(…)` in app.slint, and
 //! this module reads them for texts made in Rust (`tr!`, `trn!`).
 //!
-//! The language is the one chosen in the settings, or the system's (ru*,
-//! uk*, en*; anything else is English). Switching applies at once.
+//! The language is the one chosen in the settings, or the system's (tr*;
+//! anything else is English). Switching applies at once.
 
 use std::collections::HashMap;
 use std::sync::RwLock;
 
 /// (code, name in its own language), in the settings' order.
-pub const LANGUAGES: [(&str, &str); 3] = [("en", "English"), ("ru", "Русский"), ("uk", "Українська")];
+pub const LANGUAGES: [(&str, &str); 2] = [("tr", "Türkçe"), ("en", "English")];
 
-const RU: &str = include_str!("../translations/ru/LC_MESSAGES/oxigram-native.po");
-const UK: &str = include_str!("../translations/uk/LC_MESSAGES/oxigram-native.po");
+const TR: &str = include_str!("../translations/tr/LC_MESSAGES/ababuzubu.po");
 
 /// A parsed catalog: msgid → forms (one, or one per plural form).
 #[derive(Default)]
@@ -118,24 +117,9 @@ impl Catalog {
     }
 }
 
-/// Russian and Ukrainian plural forms: 1, 2-4, 5+ (21 is "one", 11 is "many").
-fn slavic(n: i64) -> usize {
-    let n = n.unsigned_abs();
-    if n % 10 == 1 && n % 100 != 11 {
-        0
-    } else if (2..=4).contains(&(n % 10)) && !(12..=14).contains(&(n % 100)) {
-        1
-    } else {
-        2
-    }
-}
-
 /// The plural form index of `n` in `code`.
-pub fn plural_index(code: &str, n: i64) -> usize {
-    match code {
-        "ru" | "uk" => slavic(n),
-        _ => usize::from(n != 1),
-    }
+pub fn plural_index(n: i64) -> usize {
+    usize::from(n != 1)
 }
 
 /// The language for the setting (`""` = the system's).
@@ -145,21 +129,14 @@ pub fn resolve(setting: &str) -> &'static str {
     } else {
         setting.to_lowercase()
     };
-    if wanted.starts_with("ru") {
-        "ru"
-    } else if wanted.starts_with("uk") || wanted.starts_with("ua") {
-        "uk"
-    } else {
-        "en"
-    }
+    if wanted.starts_with("tr") { "tr" } else { "en" }
 }
 
 /// Switches the language of the Rust texts and of the window.
 pub fn set_language(setting: &str) {
     let code = resolve(setting);
     let catalog = match code {
-        "ru" => parse(RU),
-        "uk" => parse(UK),
+        "tr" => parse(TR),
         _ => Catalog::default(),
     };
     if let Ok(mut state) = STATE.write() {
@@ -192,7 +169,7 @@ pub fn trn(singular: &str, plural: &str, n: i64) -> String {
     let state = state.as_ref().ok().and_then(|s| s.as_ref());
     let form = state.and_then(|s| {
         let forms = s.catalog.get(singular)?;
-        forms.get(plural_index(s.code, n)).filter(|t| !t.is_empty()).cloned()
+        forms.get(plural_index(n)).filter(|t| !t.is_empty()).cloned()
     });
     let text = form.unwrap_or_else(|| if n == 1 { singular } else { plural }.to_owned());
     text.replace("{n}", &crate::format::number(n))
@@ -200,7 +177,7 @@ pub fn trn(singular: &str, plural: &str, n: i64) -> String {
 
 /// Installs the translator for the backend's own texts.
 pub fn install() {
-    oxigram_core::i18n::install(tr, trn);
+    ababuzubu_core::i18n::install(tr, trn);
 }
 
 #[cfg(test)]
@@ -209,10 +186,9 @@ mod tests {
 
     #[test]
     fn plural_forms() {
-        let forms: Vec<usize> = [1, 2, 4, 5, 11, 12, 14, 21, 22, 25, 101, 111].iter().map(|n| slavic(*n)).collect();
-        assert_eq!(forms, vec![0, 1, 1, 2, 2, 2, 2, 0, 1, 2, 0, 2]);
-        assert_eq!(plural_index("en", 1), 0);
-        assert_eq!(plural_index("en", 2), 1);
+        assert_eq!(plural_index(1), 0);
+        assert_eq!(plural_index(0), 1);
+        assert_eq!(plural_index(2), 1);
     }
 
     #[test]
@@ -302,12 +278,12 @@ msgstr "Длинный "
     #[test]
     fn every_text_is_translated() {
         let mut missing = Vec::new();
-        for (code, po) in [("ru", RU), ("uk", UK)] {
+        for (code, po) in [("tr", TR)] {
             let catalog = parse(po);
             for (id, plural, file) in marked() {
                 match catalog.get(&id) {
                     Some(forms) if !plural && forms.first().is_some_and(|f| !f.is_empty()) => {}
-                    Some(forms) if plural && forms.len() == 3 && forms.iter().all(|f| !f.is_empty()) => {}
+                    Some(forms) if plural && forms.len() == 2 && forms.iter().all(|f| !f.is_empty()) => {}
                     _ => missing.push(format!("{code}: {id:?} ({file})")),
                 }
             }
@@ -327,8 +303,7 @@ msgstr "Длинный "
 
     #[test]
     fn languages_resolve() {
-        assert_eq!(resolve("ru-RU"), "ru");
-        assert_eq!(resolve("uk"), "uk");
+        assert_eq!(resolve("tr-TR"), "tr");
         assert_eq!(resolve("de-DE"), "en");
         assert_eq!(resolve("en"), "en");
     }

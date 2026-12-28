@@ -4,10 +4,10 @@
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use oxigram_core::chats::{self, PeerInfo};
+use ababuzubu_core::chats::{self, PeerInfo};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
-use oxigram_core::{tr, trn};
+use ababuzubu_core::{tr, trn};
 
 use crate::{AppWindow, ProfileLine, SharedItem, SharedTab, format, run, tg, ui, with_app};
 
@@ -134,7 +134,7 @@ fn media_label(kind: &str) -> String {
     }
 }
 
-fn media_tabs(media: &[oxigram_core::chats::MediaCount]) -> Vec<SharedTab> {
+fn media_tabs(media: &[ababuzubu_core::chats::MediaCount]) -> Vec<SharedTab> {
     media
         .iter()
         .map(|m| SharedTab {
@@ -145,7 +145,7 @@ fn media_tabs(media: &[oxigram_core::chats::MediaCount]) -> Vec<SharedTab> {
         .collect()
 }
 
-fn shared_item(row: &oxigram_core::store::chats::MessageRow, kind: &str) -> SharedItem {
+fn shared_item(row: &ababuzubu_core::store::chats::MessageRow, kind: &str) -> SharedItem {
     let flat: String = row.text.split_whitespace().collect::<Vec<_>>().join(" ");
     let title = if !row.file_name.is_empty() {
         row.file_name.clone()
@@ -308,7 +308,7 @@ fn load_photo(peer: i64, photo_id: String, generation: u64) {
 }
 
 /// What is known before the profile arrives.
-fn basic_subtitle(dialog: &oxigram_core::store::chats::DialogRow) -> String {
+fn basic_subtitle(dialog: &ababuzubu_core::store::chats::DialogRow) -> String {
     match dialog.kind.as_str() {
         "saved" => tr!("Saved Messages"),
         "user" if dialog.bot => tr!("bot"),

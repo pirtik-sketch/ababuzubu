@@ -398,8 +398,9 @@ fn document_info(media: &tl::types::MessageMediaDocument) -> MediaInfo {
         ("video" | "gif" | "round", "video/mp4") => Some("mp4"),
         ("gif", "image/gif") => Some("gif"),
         ("video" | "gif", "video/webm") => Some("webm"),
-        // Video stickers loop like GIFs; animated (Lottie) ones stay a frame.
+        // Video stickers loop like GIFs, animated ones are Lottie files.
         ("sticker", "video/webm") => Some("webm"),
+        ("sticker", "application/x-tgsticker") => Some("tgs"),
         ("voice" | "audio", "audio/ogg" | "audio/opus") => Some("ogg"),
         ("audio", "audio/mpeg" | "audio/mp3") => Some("mp3"),
         ("audio", "audio/mp4" | "audio/x-m4a" | "audio/m4a" | "audio/mp4a-latm") => Some("m4a"),

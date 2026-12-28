@@ -1,11 +1,11 @@
 //! Hidden chats protected by a separate second passcode (reusing Argon2id
-//! `oxigram_core::vault::VaultFile`). Hidden chats disappear from the chat
+//! `ababuzubu_core::vault::VaultFile`). Hidden chats disappear from the chat
 //! list and search until the second passcode is entered in Settings → Passcode.
 
 use std::cell::RefCell;
 
-use oxigram_core::tr;
-use oxigram_core::vault::{self, VaultFile};
+use ababuzubu_core::tr;
+use ababuzubu_core::vault::{self, VaultFile};
 use serde::{Deserialize, Serialize};
 use slint::SharedString;
 

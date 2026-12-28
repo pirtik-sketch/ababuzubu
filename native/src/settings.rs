@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-use oxigram_core::tr;
+use ababuzubu_core::tr;
 use serde::{Deserialize, Serialize};
 use slint::{ModelRc, VecModel};
 
@@ -61,16 +61,10 @@ pub struct Settings {
     /// "small", "normal" or "large" message text.
     #[serde(rename = "textSize")]
     pub text_size: String,
-    /// "Проверять обновления автоматически": one request a day to GitHub.
-    #[serde(rename = "autoUpdate")]
-    pub auto_update: bool,
-    /// When the last check ran (Unix seconds).
-    #[serde(rename = "updateChecked")]
-    pub update_checked: i64,
     /// Minutes of idle time before the passcode locks the app (0 = never).
     #[serde(rename = "autoLock")]
     pub auto_lock: u32,
-    /// "" (the system's), "en", "ru" or "uk".
+    /// "" (the system's), "tr" or "en".
     pub language: String,
     /// Player volume (0.0..=1.0), remembered across runs.
     #[serde(rename = "playerVolume")]
@@ -98,14 +92,12 @@ impl Default for Settings {
             load_stickers: true,
             custom_emoji: false,
             prefetch_chats: true,
-            gpu_render: false,
+            gpu_render: true,
             mute_all: false,
             autostart: false,
             light_theme: false,
             webk_theme: true,
             text_size: "normal".to_owned(),
-            auto_update: true,
-            update_checked: 0,
             auto_lock: 60,
             language: String::new(),
             player_volume: 1.0,
@@ -156,7 +148,6 @@ impl Settings {
             "autostart" => &mut self.autostart,
             "lightTheme" => &mut self.light_theme,
             "webkTheme" => &mut self.webk_theme,
-            "autoUpdate" => &mut self.auto_update,
             "compactMode" => &mut self.compact_mode,
             _ => return None,
         })
@@ -174,10 +165,9 @@ impl Settings {
             ("prefetchChats", tr!("Preload top chats"), tr!("The top ten chats open at once, without waiting for the network.")),
             ("gpuRender", tr!("GPU rendering"), tr!("Smoother scrolling and colour emoji, but the OpenGL driver adds about 75 MB of RAM. Applies after a restart.")),
             ("muteAll", tr!("Turn off all notifications"), tr!("System notifications about new messages are not shown.")),
-            ("autostart", tr!("Start with the system"), tr!("Oxigram starts when you sign in to the system and waits in the tray; the window does not open.")),
+            ("autostart", tr!("Start with the system"), tr!("Ababuzubü starts when you sign in to the system and waits in the tray; the window does not open.")),
             ("lightTheme", tr!("Light theme"), tr!("A light look instead of the dark one.")),
             ("webkTheme", tr!("Telegram Web K theme"), tr!("Dark graphite look with purple accent inspired by Telegram Web K.")),
-            ("autoUpdate", tr!("Check for updates automatically"), tr!("Once a day, one request to GitHub, through the proxy if one is set.")),
             ("compactMode", tr!("Compact mode"), tr!("Single-column layout: shows either the chat list or the open chat. Good for small screens and handhelds.")),
         ];
         rows.into_iter()
@@ -198,7 +188,7 @@ impl Settings {
 fn group(key: &str) -> &'static str {
     match key {
         "muteAll" => "notifications",
-        "gpuRender" | "autostart" | "lightTheme" | "webkTheme" | "autoUpdate" | "compactMode" => "general",
+        "gpuRender" | "autostart" | "lightTheme" | "webkTheme" | "compactMode" => "general",
         _ => "data",
     }
 }
@@ -207,7 +197,7 @@ fn group(key: &str) -> &'static str {
 pub fn language_label(setting: &str) -> String {
     match crate::i18n::LANGUAGES.iter().find(|(code, _)| *code == setting) {
         Some((_, name)) => (*name).to_owned(),
-        None => oxigram_core::tr!("As in the system"),
+        None => ababuzubu_core::tr!("As in the system"),
     }
 }
 
@@ -398,6 +388,8 @@ fn apply_avatars(on: bool) {
         }
         // Rebuilding the model re-creates the visible rows, which ask for
         // their photos again through `want-avatar`.
+        app.dialog_model.set_vec(Vec::new());
+        app.shown.clear();
         app.refresh_dialogs();
         if let Some(ui) = app.ui.upgrade() {
             app.show_chat_photo(&ui);
@@ -416,7 +408,7 @@ mod tests {
     use super::*;
 
     fn temp(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("oxigram-settings-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ababuzubu-settings-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -455,11 +447,11 @@ mod tests {
     }
 
     #[test]
-    fn gpu_render_is_off_by_default() {
-        assert!(!Settings::default().gpu_render);
+    fn gpu_render_is_on_by_default() {
+        assert!(Settings::default().gpu_render);
         let dir = temp("gpu");
-        std::fs::write(dir.join(FILE), r#"{"gpuRender": true}"#).unwrap();
-        assert!(Settings::load_from(&dir).gpu_render);
+        std::fs::write(dir.join(FILE), r#"{"gpuRender": false}"#).unwrap();
+        assert!(!Settings::load_from(&dir).gpu_render);
     }
 
     #[test]

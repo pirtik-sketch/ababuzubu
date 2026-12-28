@@ -2,11 +2,11 @@
 resolver = "3"
 members = ["core", "native"]
 
-# Size first: the whole point of the project is a small footprint.
+# Speed first: scrolling and stickers are drawn on the processor too.
 [profile.release]
 codegen-units = 1
 lto = true
-opt-level = "s"
+opt-level = 3
 panic = "abort"
 strip = true
 

@@ -2,8 +2,8 @@
 
 use std::cell::RefCell;
 
-use oxigram_core::chats::{self, PollView};
-use oxigram_core::tr;
+use ababuzubu_core::chats::{self, PollView};
+use ababuzubu_core::tr;
 use slint::{ModelRc, SharedString, VecModel};
 
 use crate::{AppWindow, PollOptionItem, format, run, tg, ui};

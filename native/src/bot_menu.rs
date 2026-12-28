@@ -1,6 +1,6 @@
 //! Telegram bot command menu button and `/` autocomplete popup.
 
-use oxigram_core::chats::{self, BotCommandInfo};
+use ababuzubu_core::chats::{self, BotCommandInfo};
 use slint::{ModelRc, VecModel};
 
 use crate::{AppWindow, BotCommandItem, run, tg, ui, with_app};

@@ -433,7 +433,7 @@ pub async fn message_file(
         [const { tokio::sync::Mutex::const_new(()) }; 64];
     let key = (peer_id.rotate_left(17) ^ i64::from(message_id)) as usize;
     let _lock = FILE_LOCKS[key % FILE_LOCKS.len()].lock().await;
-    for ext in ["mp4", "webm", "ogg", "mp3", "m4a", "jpg", "png", "webp", "gif"] {
+    for ext in ["mp4", "webm", "ogg", "mp3", "m4a", "jpg", "png", "webp", "gif", "tgs"] {
         let path = dir.join(format!("{peer_id}_{message_id}.{ext}"));
         if path.is_file() {
             return Ok(path_string(path));
@@ -1591,7 +1591,7 @@ mod save_tests {
 
     #[test]
     fn existing_files_are_not_overwritten() {
-        let dir = std::env::temp_dir().join(format!("oxigram-save-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ababuzubu-save-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("x.txt"), b"1").unwrap();
         std::fs::write(dir.join("x (1).txt"), b"1").unwrap();
@@ -1607,7 +1607,7 @@ mod cache_tests {
 
     #[test]
     fn oldest_files_go_first_and_the_new_one_stays() {
-        let dir = std::env::temp_dir().join(format!("oxigram-trim-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ababuzubu-trim-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         for name in ["a", "b", "c"] {
             std::fs::write(dir.join(name), [0u8; 10]).unwrap();

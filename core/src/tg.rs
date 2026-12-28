@@ -24,8 +24,8 @@ use crate::vault;
 use crate::store::{self, Db, session::SqliteSession};
 use crate::updates::{self, UiSink};
 
-const DB_FILE: &str = "oxigram.db";
-const LOCK_FILE: &str = "oxigram.lock";
+const DB_FILE: &str = "ababuzubu.db";
+const LOCK_FILE: &str = "ababuzubu.lock";
 /// Thumbnails and avatars are small; a few at a time keeps scrolling smooth
 /// without tripping flood limits.
 const PARALLEL_DOWNLOADS: usize = 8;
@@ -128,7 +128,7 @@ const KEYS_SEALED: &str = "keys.enc";
 /// How long sign-out waits for auth.logOut.
 const LOGOUT_WAIT: Duration = Duration::from_secs(2);
 
-/// Marks how long a scope took (OXIGRAM_TIMING).
+/// Marks how long a scope took (ABABUZUBU_TIMING).
 struct Timed(&'static str, std::time::Instant);
 
 impl Drop for Timed {
@@ -138,7 +138,7 @@ impl Drop for Timed {
 }
 /// The 0.3.1 development format sealed the whole database; read once and
 /// converted to sealed fields.
-const DB_SEALED: &str = "oxigram.db.enc";
+const DB_SEALED: &str = "ababuzubu.db.enc";
 
 impl Telegram {
     pub fn new(config_dir: PathBuf, data_dir: PathBuf, cache_dir: PathBuf) -> Self {
@@ -559,7 +559,7 @@ impl Telegram {
             }
             Err(std::fs::TryLockError::WouldBlock) => Err(UiError::new(
                 "ALREADY_RUNNING",
-                "Oxigram is already running with this account",
+                "Ababuzubü is already running with this account",
             )),
             Err(std::fs::TryLockError::Error(err)) => Err(err.into()),
         }
@@ -883,8 +883,8 @@ impl Telegram {
             self.config_dir.join(KEYS_SEALED),
             self.data_dir.join(DB_SEALED),
             self.data_dir.join(DB_FILE),
-            self.data_dir.join("oxigram.db-wal"),
-            self.data_dir.join("oxigram.db-shm"),
+            self.data_dir.join("ababuzubu.db-wal"),
+            self.data_dir.join("ababuzubu.db-shm"),
             self.config_dir.join("config.json"),
         ] {
             vault::shred(&path);
@@ -979,7 +979,7 @@ mod tests {
     }
 
     fn file_has(dir: &std::path::Path, needle: &[u8]) -> bool {
-        ["oxigram.db", "oxigram.db-wal"].iter().any(|name| {
+        ["ababuzubu.db", "ababuzubu.db-wal"].iter().any(|name| {
             std::fs::read(dir.join(name)).is_ok_and(|bytes| bytes.windows(needle.len()).any(|w| w == needle))
         })
     }
@@ -988,7 +988,7 @@ mod tests {
     #[tokio::test(flavor = "multi_thread")]
     async fn passcode_seals_and_restores_the_data() {
         let _turn = vault::MEDIA_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let dir = std::env::temp_dir().join(format!("oxigram-pin-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ababuzubu-pin-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let (config_dir, data_dir, cache_dir) = (dir.join("config"), dir.join("data"), dir.join("cache"));
         std::fs::create_dir_all(&data_dir).unwrap();
@@ -1055,7 +1055,7 @@ mod tests {
     /// messages or pictures; the API keys stay.
     #[tokio::test(flavor = "multi_thread")]
     async fn sign_out_forgets_the_account() {
-        let dir = std::env::temp_dir().join(format!("oxigram-signout-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ababuzubu-signout-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let (config_dir, data_dir, cache_dir) = (dir.join("config"), dir.join("data"), dir.join("cache"));
         std::fs::create_dir_all(&data_dir).unwrap();
@@ -1105,7 +1105,7 @@ mod tests {
     #[tokio::test(flavor = "multi_thread")]
     #[ignore = "needs network access to Telegram"]
     async fn made_up_keys_are_refused_when_requesting_a_code() {
-        let dir = std::env::temp_dir().join(format!("oxigram-tg-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ababuzubu-tg-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let telegram = Telegram::new(dir.join("config"), dir.join("data"), dir.join("cache"));
 

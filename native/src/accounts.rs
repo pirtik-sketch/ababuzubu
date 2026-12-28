@@ -1,5 +1,5 @@
 //! Several accounts, one at a time. Each account is a profile of its own
-//! (session, database, passcode, drafts); switching restarts Oxigram with
+//! (session, database, passcode, drafts); switching restarts Ababuzubü with
 //! the other one. The first account keeps the usual folders, the others live
 //! in `accounts/<id>` inside them. `accounts.json` in the first account's
 //! config folder says which is which.
@@ -7,7 +7,7 @@
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
-use oxigram_core::tr;
+use ababuzubu_core::tr;
 use serde::{Deserialize, Serialize};
 use slint::{ModelRc, VecModel};
 
@@ -277,7 +277,7 @@ mod tests {
 
     #[test]
     fn init_deletes_dropped_folders_only() {
-        let root = std::env::temp_dir().join(format!("oxigram-accounts-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ababuzubu-accounts-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let base = Dirs { config: root.join("config"), data: root.join("data"), cache: root.join("cache") };
         for id in [1, 2] {

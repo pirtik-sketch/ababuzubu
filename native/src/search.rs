@@ -7,10 +7,10 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
-use oxigram_core::actions::{self, FoundChat, FoundMessage};
-use oxigram_core::chats;
-use oxigram_core::store::chats::{DialogRow, MessageRow};
-use oxigram_core::{tr, trn};
+use ababuzubu_core::actions::{self, FoundChat, FoundMessage};
+use ababuzubu_core::chats;
+use ababuzubu_core::store::chats::{DialogRow, MessageRow};
+use ababuzubu_core::{tr, trn};
 use slint::{Model, ModelRc, SharedString, VecModel};
 
 use crate::{App, AppWindow, DialogItem, SearchHit, format, request_avatar, run, tg, with_app};
@@ -575,7 +575,7 @@ fn show_found(app: &mut App, messages: Vec<FoundMessage>, chats: Vec<FoundChat>)
 #[cfg(test)]
 mod tests {
     use super::{found_line, username_of};
-    use oxigram_core::actions::FoundChat;
+    use ababuzubu_core::actions::FoundChat;
 
     #[test]
     fn found_lines() {

@@ -1,7 +1,7 @@
-//! Oxigram with a native Slint window instead of a WebView.
+//! Ababuzubü with a native Slint window instead of a WebView.
 //!
 //! Threads: the Slint event loop owns the window and all view state (`App`,
-//! kept in a thread-local); a small tokio runtime runs `oxigram-core`. Work
+//! kept in a thread-local); a small tokio runtime runs `ababuzubu-core`. Work
 //! goes to tokio with [`run`], and results come back through
 //! `slint::invoke_from_event_loop`, so the view state is only ever touched on
 //! the UI thread and needs no locks.
@@ -25,6 +25,8 @@ mod format;
 mod hidden;
 mod i18n;
 mod links;
+mod list_sync;
+mod lottie;
 mod menus;
 mod messages;
 mod picker;
@@ -46,7 +48,7 @@ mod signin;
 mod single;
 mod tray;
 mod typing;
-mod update;
+mod voice;
 #[cfg(test)]
 mod layout_shot;
 mod video;
@@ -58,20 +60,20 @@ use std::rc::Rc;
 use std::sync::OnceLock;
 use std::time::Duration;
 
-use oxigram_core::chats;
-use oxigram_core::error::UiError;
-use oxigram_core::store::chats::{DialogRow, MessageRow};
-use oxigram_core::tg::{Telegram, UiState};
-use oxigram_core::{tr, trn};
-use oxigram_core::updates::{EventSink, UiEvent};
+use ababuzubu_core::chats;
+use ababuzubu_core::error::UiError;
+use ababuzubu_core::store::chats::{DialogRow, MessageRow};
+use ababuzubu_core::tg::{Telegram, UiState};
+use ababuzubu_core::{tr, trn};
+use ababuzubu_core::updates::{EventSink, UiEvent};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 slint::include_modules!();
 
 /// Same folders as the Tauri build (its bundle identifier), so both share the
-/// keys, the session and the cache. The lock in `oxigram-core` keeps them
+/// keys, the session and the cache. The lock in `ababuzubu-core` keeps them
 /// from running at the same time.
-const APP_ID: &str = "app.oxigram.desktop";
+const APP_ID: &str = "app.ababuzubu.desktop";
 const HISTORY_PAGE: usize = 50;
 const TITLE_EVERY: Duration = Duration::from_secs(3);
 /// Messages closer than this (seconds) from one sender form one run.
@@ -278,10 +280,10 @@ fn portable_home() -> Option<std::path::PathBuf> {
 }
 
 fn main() {
-    // A portable copy keeps everything next to its executable; OXIGRAM_HOME
+    // A portable copy keeps everything next to its executable; ABABUZUBU_HOME
     // does the same for tests and measurements that never touch the real
     // account. Otherwise the usual per-user folders are used.
-    let home = portable_home().or_else(|| std::env::var_os("OXIGRAM_HOME").map(std::path::PathBuf::from));
+    let home = portable_home().or_else(|| std::env::var_os("ABABUZUBU_HOME").map(std::path::PathBuf::from));
     let dirs = match home {
         Some(home) => (Some(home.clone()), Some(home.clone()), Some(home)),
         None => (dirs::config_dir(), dirs::data_dir(), dirs::cache_dir()),
@@ -371,7 +373,7 @@ fn main() {
             was_focused: true,
         })
     });
-    let bench = std::env::var_os("OXIGRAM_BENCH").is_some();
+    let bench = std::env::var_os("ABABUZUBU_BENCH").is_some();
     ui.set_bench(bench);
     // In the benchmark, a 1 ms timer measures the event loop's longest
     // stalls: a slow frame (or row creation) delays the next tick. Average
@@ -402,7 +404,8 @@ fn main() {
     wire_main(&ui);
     menus::wire(&ui);
     settings::wire(&ui);
-    update::wire(&ui);
+    voice::wire(&ui);
+    lottie::wire(&ui);
     passcode::wire(&ui);
     accounts::wire(&ui);
     phone::wire(&ui);
@@ -495,17 +498,15 @@ fn main() {
         with_app(|app| app.prune_typing());
     });
 
-    // "Oxigram — 31 МБ ОЗУ", measured like the Tauri build does.
+    // "Ababuzubü (3)": the name and the unread count.
     let title_timer = slint::Timer::default();
     let weak = ui.as_weak();
     title_timer.start(slint::TimerMode::Repeated, TITLE_EVERY, move || {
         let Some(ui) = weak.upgrade() else { return };
-        if let Some(info) = oxigram_core::mem::usage() {
-            let unread: i32 = with_app(|app| app.unread_total()).unwrap_or(0);
-            let count = if unread > 0 { format!(" ({unread})") } else { String::new() };
-            ui.set_window_title(
-                format!("Oxigram{count} — {}", tr!("{} MB of RAM", info.bytes / (1024 * 1024))).into(),
-            );
+        let unread: i32 = with_app(|app| app.unread_total()).unwrap_or(0);
+        let title = if unread > 0 { format!("Ababuzubü ({unread})") } else { "Ababuzubü".to_owned() };
+        if ui.get_window_title() != title.as_str() {
+            ui.set_window_title(title.into());
         }
         if ui.get_stage() == "ready" {
             let focused = notify::is_focused();
@@ -582,6 +583,7 @@ fn forget_view() {
         app.messages.clear();
         app.message_model.set_vec(Vec::new());
         app.thumbs.clear();
+        lottie::clear();
         app.avatars.clear();
         app.avatar_order.clear();
         app.avatar_pending.clear();
@@ -708,7 +710,6 @@ fn show_state(result: Result<UiState, UiError>) {
         UiState::Ready { me } => {
             menus::show_me(&me);
             accounts::remember(&me.name);
-            update::at_start();
             if ui.get_stage() != "ready" {
                 tg().ui.attach(Box::new(WindowSink));
                 load_dialogs();
@@ -760,6 +761,7 @@ fn wire_main(ui: &AppWindow) {
             app.generation += 1;
             app.compose = messages::Compose::None;
             app.thumbs.clear();
+            lottie::clear();
             app.selected.clear();
             app.pinned = pinned::Pinned::default();
         app.bot_menu = bot_menu::BotMenu::default();
@@ -813,7 +815,7 @@ fn load_dialogs() {
     });
 }
 
-fn merge_first_dialog_page(epoch: u64, page: Result<chats::DialogPage, oxigram_core::error::UiError>) {
+fn merge_first_dialog_page(epoch: u64, page: Result<chats::DialogPage, ababuzubu_core::error::UiError>) {
     with_app(|app| {
         if app.dialogs_epoch != epoch {
             return;
@@ -1043,7 +1045,7 @@ fn open_chat(peer: i64) {
 fn open_discussion(message_id: i32) {
     let Some(Some(peer)) = with_app(|app| app.chat) else { return };
     run(
-        async move { oxigram_core::chats::discussion(tg(), peer, message_id).await },
+        async move { ababuzubu_core::chats::discussion(tg(), peer, message_id).await },
         move |result| match result {
             Ok((discussion_peer, thread_id)) => open_thread(peer, message_id, discussion_peer, thread_id),
             Err(err) => menus::toast(format::error(&err)),
@@ -1061,6 +1063,7 @@ fn open_thread(channel_peer: i64, post_id: i32, discussion_peer: i64, thread_id:
         app.messages.clear();
         app.message_model.clear();
         app.thumbs.clear();
+        lottie::clear();
         app.replies.clear();
         app.revealed_spoilers.clear();
         app.expanded_quotes.clear();
@@ -1122,7 +1125,7 @@ fn comments_text(comments: i32) -> String {
     if comments <= 0 {
         return String::new();
     }
-    oxigram_core::trn!("{n} comment", "{n} comments", comments)
+    ababuzubu_core::trn!("{n} comment", "{n} comments", comments)
 }
 
 fn open_chat_at(peer: i64, target: Option<i32>) {
@@ -1182,6 +1185,7 @@ fn open_chat_internal(peer: i64, target: Option<i32>, record_history: bool) {
         app.messages.clear();
         app.message_model.clear();
         app.thumbs.clear();
+        lottie::clear();
         app.replies.clear();
         app.revealed_spoilers.clear();
         app.expanded_quotes.clear();
@@ -1365,7 +1369,7 @@ fn load_older() {
                         let started = std::time::Instant::now();
                         let count = rows.len();
                         app.prepend(rows);
-                        if std::env::var_os("OXIGRAM_BENCH").is_some() {
+                        if std::env::var_os("ABABUZUBU_BENCH").is_some() {
                             eprintln!("prepend {count} rows: {} ms", started.elapsed().as_millis());
                         }
                     }
@@ -1587,9 +1591,9 @@ impl App {
             // Search shows the first 30 chats, as the WebView build does.
             .take(if needle.is_empty() { usize::MAX } else { 30 })
             .collect();
-        self.shown = rows.iter().map(|d| d.id).collect();
+        let ids: Vec<i64> = rows.iter().map(|d| d.id).collect();
         let items: Vec<DialogItem> = rows.into_iter().map(|d| self.dialog_item(d)).collect();
-        self.dialog_model.set_vec(items);
+        self.sync_dialogs(ids, items);
         if let Some(ui) = self.ui.upgrade() {
             self.show_chat_rights(&ui);
         }
@@ -1599,6 +1603,42 @@ impl App {
             ui.set_archived_count(archived as i32);
             let n = archived as i64;
             ui.set_archived_label(trn!("{n} chat", "{n} chats", n).into());
+        }
+    }
+
+    /// Brings the list on screen up to date, touching only the rows that
+    /// changed: a rebuild re-creates every visible row and makes it flicker
+    /// and stutter whenever a message arrives.
+    fn sync_dialogs(&mut self, ids: Vec<i64>, items: Vec<DialogItem>) {
+        let steps = (self.dialog_model.row_count() == self.shown.len())
+            .then(|| list_sync::plan(&self.shown, &ids))
+            .flatten();
+        self.shown = ids;
+        let Some(steps) = steps else {
+            self.dialog_model.set_vec(items);
+            return;
+        };
+        for step in steps {
+            match step {
+                list_sync::Step::Remove(index) => {
+                    self.dialog_model.remove(index);
+                }
+                list_sync::Step::Insert(index) => self.dialog_model.insert(index, items[index].clone()),
+            }
+        }
+        for (index, item) in items.into_iter().enumerate() {
+            let Some(old) = self.dialog_model.row_data(index) else { continue };
+            if old == item {
+                continue;
+            }
+            if old.has_photo && !item.has_photo {
+                // Rows ask for their picture when created: one that lost it
+                // (dropped from the cache) is created anew.
+                self.dialog_model.remove(index);
+                self.dialog_model.insert(index, item);
+            } else {
+                self.dialog_model.set_row_data(index, item);
+            }
         }
     }
 
@@ -1666,7 +1706,7 @@ impl App {
             .iter()
             .map(|p| {
                 if has_spoiler && !revealed {
-                    oxigram_core::store::chats::mask_spoilers(&p.text, &p.entities)
+                    ababuzubu_core::store::chats::mask_spoilers(&p.text, &p.entities)
                 } else {
                     std::borrow::Cow::Borrowed(p.text.as_str())
                 }
@@ -1684,7 +1724,7 @@ impl App {
             })
             .and_then(|p| format::kind_label(&p.kind))
             .unwrap_or_default();
-        // What Oxigram cannot draw (paid posts, stories, giveaways…): say so,
+        // What Ababuzubü cannot draw (paid posts, stories, giveaways…): say so,
         // and offer the post in Telegram instead of an empty bubble.
         let foreign = format::is_foreign(&m.kind);
         let is_poll = m.kind == "poll";
@@ -1696,13 +1736,13 @@ impl App {
             String::new()
         };
         let label = if is_poll {
-            oxigram_core::tr!("Open poll")
+            ababuzubu_core::tr!("Open poll")
         } else if !foreign {
             label
         } else if media_link.is_empty() {
-            oxigram_core::tr!("{} — open it in the Telegram app", label)
+            ababuzubu_core::tr!("{} — open it in the Telegram app", label)
         } else {
-            oxigram_core::tr!("{} — open in Telegram", label)
+            ababuzubu_core::tr!("{} — open in Telegram", label)
         };
         let reaction_rows = self.reaction_rows(&parts);
         // Links only for a single message's text (an album caption keeps plain text).

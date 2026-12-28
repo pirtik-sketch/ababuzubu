@@ -1,0 +1,62 @@
+name: Ababuzubu (Oxigram) Windows
+# Builds Ababuzubu.exe, one file. Needs no secrets: the app asks for the
+# user's own api_id and api_hash on its first start.
+on:
+  push:
+    branches: [oxigram]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oxigram-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - name: Tests
+        run: cargo test -p ababuzubu-core -p ababuzubu
+      - name: Screenshots of the interface
+        shell: bash
+        env:
+          ABABUZUBU_SHOT_DIR: ${{ github.workspace }}/shots
+        run: |
+          mkdir -p shots
+          cargo test -p ababuzubu layout_shot -- --ignored --test-threads=1 || echo "::warning::no screenshots"
+      - name: Build
+        run: cargo build --release -p ababuzubu
+      - name: Collect
+        shell: bash
+        run: |
+          mkdir -p out
+          cp target/release/ababuzubu.exe out/Ababuzubu.exe
+          sha256sum out/Ababuzubu.exe | tee out/SHA256SUMS.txt
+          ls -l out
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Ababuzubu-windows-x64
+          path: out/*
+          if-no-files-found: error
+      # Kept to commit the exact dependency versions and look at the window.
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: build-info
+          path: |
+            Cargo.lock
+            shots

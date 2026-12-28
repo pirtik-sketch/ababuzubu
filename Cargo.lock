@@ -4642,8 +4642,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "oxigram-core"
-version = "0.5.5"
+name = "ababuzubu-core"
+version = "1.0.0"
 dependencies = [
  "argon2",
  "futures-util",
@@ -4665,8 +4665,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "oxigram-native"
-version = "0.5.5"
+name = "ababuzubu"
+version = "1.0.0"
 dependencies = [
  "arboard",
  "chrono",
@@ -4686,7 +4686,7 @@ dependencies = [
  "objc2-core-video",
  "objc2-foundation 0.3.2",
  "opus-decoder",
- "oxigram-core",
+ "ababuzubu-core",
  "rfd",
  "serde",
  "serde_json",

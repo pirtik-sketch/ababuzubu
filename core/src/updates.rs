@@ -178,7 +178,7 @@ impl UiSink {
         notifier.show(title, body, photo.map(|photo| (message.peer_id, photo)));
     }
 
-    /// Tells the user about an incoming call. Oxigram cannot carry the audio,
+    /// Tells the user about an incoming call. Ababuzubü cannot carry the audio,
     /// so the call is answered — or not — in Telegram's own app.
     pub fn notify_call(&self, db: &Db, caller_id: i64) {
         let Some(notifier) = self.notifier.get() else { return };
@@ -357,7 +357,7 @@ fn apply(db: &Db, ui: &UiSink, update: Update) -> Option<UiEvent> {
 fn raw_event(db: &Db, ui: &UiSink, update: tl::enums::Update) -> Option<UiEvent> {
     use tl::enums::Update as U;
     match update {
-        // A call to this account: Oxigram has no audio stack, so it only says
+        // A call to this account: Ababuzubü has no audio stack, so it only says
         // who is calling; the call itself is answered in Telegram's app.
         U::PhoneCall(call) => {
             if let tl::enums::PhoneCall::Requested(request) = call.phone_call {

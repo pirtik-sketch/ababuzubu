@@ -1,6 +1,6 @@
 //! Renders the main window offscreen to PNG files, to check the layout at a
 //! given window size without a screen. Run by hand:
-//! `OXIGRAM_SHOT_DIR=some/folder cargo test -p oxigram-native layout_shot -- --ignored`
+//! `ABABUZUBU_SHOT_DIR=some/folder cargo test -p ababuzubu layout_shot -- --ignored`
 
 use std::rc::Rc;
 
@@ -38,7 +38,7 @@ fn save(window: &MinimalSoftwareWindow, width: u32, height: u32, path: &std::pat
 #[test]
 #[ignore]
 fn layout_shot() {
-    let Ok(dir) = std::env::var("OXIGRAM_SHOT_DIR") else { return };
+    let Ok(dir) = std::env::var("ABABUZUBU_SHOT_DIR") else { return };
     let dir = std::path::PathBuf::from(dir);
     let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
     slint::platform::set_platform(Box::new(Offscreen(window.clone()))).unwrap();
@@ -94,15 +94,15 @@ fn layout_shot() {
             rich: if i == 1 {
                 let text = "Ссылки: example.com/page и скрытая ссылка, @durov, #новости 😀\n\n  Вторая строка (1. не список) *не жирный*";
                 let entities = [
-                    oxigram_core::store::chats::Entity { kind: "url".into(), offset: 8, length: 16, target: None },
-                    oxigram_core::store::chats::Entity {
+                    ababuzubu_core::store::chats::Entity { kind: "url".into(), offset: 8, length: 16, target: None },
+                    ababuzubu_core::store::chats::Entity {
                         kind: "textUrl".into(),
                         offset: 27,
                         length: 14,
                         target: Some("https://x.org".into()),
                     },
-                    oxigram_core::store::chats::Entity { kind: "mention".into(), offset: 43, length: 6, target: None },
-                    oxigram_core::store::chats::Entity { kind: "hashtag".into(), offset: 51, length: 8, target: None },
+                    ababuzubu_core::store::chats::Entity { kind: "mention".into(), offset: 43, length: 6, target: None },
+                    ababuzubu_core::store::chats::Entity { kind: "hashtag".into(), offset: 51, length: 8, target: None },
                 ];
                 slint::StyledText::from_markdown(&crate::links::markdown(text, &entities).unwrap()).unwrap()
             } else {
@@ -150,12 +150,8 @@ fn layout_shot() {
     }
     // A newer version: the badge, then "О программе" while downloading.
     ui.set_proxy_open(false);
-    ui.set_update_version("0.3.1".into());
     save(&window, 1100, 800, &dir.join("shot-update-badge.png"));
     ui.set_version("0.3.0".into());
-    ui.set_update_busy(true);
-    ui.set_update_progress(0.4);
-    ui.set_update_status("Скачивание… 2,8 МБ из 7,1 МБ".into());
     ui.set_settings_page("about".into());
     ui.set_settings_open(true);
     save(&window, 1100, 800, &dir.join("shot-update-about.png"));
@@ -177,7 +173,7 @@ fn layout_shot() {
     ui.set_code_hint("The code was sent to the Telegram app on your other device (+380 67 123 45 67): look in the chat with Telegram.".into());
     ui.set_resend_text("Send the code by SMS (0:42)".into());
     save(&window, 1100, 800, &dir.join("shot-code.png"));
-    let (path, size) = oxigram_core::login::qr_path("tg://login?token=AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA").unwrap();
+    let (path, size) = ababuzubu_core::login::qr_path("tg://login?token=AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA").unwrap();
     ui.set_qr_path(path.into());
     ui.set_qr_size(size);
     ui.set_stage("qr".into());
@@ -186,7 +182,7 @@ fn layout_shot() {
     // Each language: the chat with the profile, the general settings, the
     // phone step with the country list.
     ui.set_error("".into());
-    for code in ["en", "ru", "uk"] {
+    for code in ["en", "tr"] {
         crate::i18n::set_language(code);
         ui.set_stage("ready".into());
         ui.set_info_open(true);
@@ -206,7 +202,7 @@ fn layout_shot() {
             .take(12)
             .map(|c| crate::CountryItem {
                 flag: crate::countries::flag(c.iso).into(),
-                name: oxigram_core::i18n::tr(c.name).into(),
+                name: ababuzubu_core::i18n::tr(c.name).into(),
                 dial: format!("+{}", c.dial).into(),
             })
             .collect();
@@ -220,7 +216,7 @@ fn layout_shot() {
 #[test]
 #[ignore]
 fn readme_shot() {
-    let Ok(dir) = std::env::var("OXIGRAM_SHOT_DIR") else { return };
+    let Ok(dir) = std::env::var("ABABUZUBU_SHOT_DIR") else { return };
     let path = std::path::PathBuf::from(dir).join("screenshot.png");
     let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
     slint::platform::set_platform(Box::new(Offscreen(window.clone()))).unwrap();
@@ -238,7 +234,7 @@ fn readme_shot() {
     let ver = env!("CARGO_PKG_VERSION");
     let news_preview = format!("v{ver} is live with rich formatting");
     let dialogs = vec![
-        ("Oxigram News", "O", news_preview.as_str(), "14:20", 0, true, false, 1i64),
+        ("Ababuzubü News", "O", news_preview.as_str(), "14:20", 0, true, false, 1i64),
         ("Rust Devs", "R", "Anyone tried Slint 1.19 yet?", "14:05", 5, false, true, 2),
         ("Alex", "A", "Sent the release build", "13:48", 0, false, false, 3),
         ("Design Chat", "D", "Those rounded rows look crisp", "12:11", 2, false, false, 4),
@@ -262,20 +258,18 @@ fn readme_shot() {
     .collect::<Vec<_>>();
     ui.set_dialogs(ModelRc::new(VecModel::from(dialogs)));
     ui.set_chat_open(true);
-    ui.set_chat_title("Oxigram News".into());
+    ui.set_chat_title("Ababuzubü News".into());
     ui.set_chat_initial("O".into());
     ui.set_chat_color(crate::format::avatar_color(1));
     ui.set_chat_subtitle("1.2K subscribers".into());
     ui.set_chat_can_post(true);
-    ui.set_update_version(ver.into());
-    ui.set_update_level("major".into());
 
-    let intro = "Welcome to Oxigram — native Rust & Slint client.\nSupports bold, underline, inline code, and quotes:\n~15 MB RAM with zero Electron or WebView.\nDetails at github.com/Timon2306/oxigram";
+    let intro = "Welcome to Ababuzubü — native Rust & Slint client.\nSupports bold, underline, inline code, and quotes:\n~15 MB RAM with zero Electron or WebView.\nDetails at github.com/pirtik-sketch/ababuzubu";
     let span = |kind: &str, needle: &str, target: Option<&str>| {
         let byte_start = intro.find(needle).unwrap();
         let offset = intro[..byte_start].encode_utf16().count() as i32;
         let length = needle.encode_utf16().count() as i32;
-        oxigram_core::store::chats::Entity {
+        ababuzubu_core::store::chats::Entity {
             kind: kind.into(),
             offset,
             length,
@@ -287,7 +281,7 @@ fn readme_shot() {
         span("underline", "underline", None),
         span("code", "inline code", None),
         span("quote", "~15 MB RAM with zero Electron or WebView.", None),
-        span("url", "github.com/Timon2306/oxigram", None),
+        span("url", "github.com/pirtik-sketch/ababuzubu", None),
     ];
     let intro_rich = slint::StyledText::from_markdown(&crate::links::markdown(intro, &intro_entities).unwrap()).unwrap();
     let msgs = vec![
@@ -315,8 +309,8 @@ fn readme_shot() {
             text: "Clean and tiny. Just tested on Windows & Linux — runs great!".into(),
             outgoing: true,
             reply: true,
-            reply_who: "Oxigram News".into(),
-            reply_text: "Welcome to Oxigram — native Rust & Slint client.".into(),
+            reply_who: "Ababuzubü News".into(),
+            reply_text: "Welcome to Ababuzubü — native Rust & Slint client.".into(),
             ticks: 2,
             tail: true,
             multiline: true,
@@ -331,7 +325,7 @@ fn readme_shot() {
             time: "14:20".into(),
             files: ModelRc::new(VecModel::from(vec![crate::FileItem {
                 id: 3,
-                name: format!("oxigram-v{ver}-notes.pdf").into(),
+                name: format!("ababuzubu-v{ver}-notes.pdf").into(),
                 ext: "PDF".into(),
                 size: "248 KB".into(),
                 state: 0,
@@ -342,7 +336,7 @@ fn readme_shot() {
     ];
     ui.set_messages(ModelRc::new(VecModel::from(msgs)));
     let mem_mb = |label: &str| {
-        if let Some(m) = oxigram_core::mem::usage() {
+        if let Some(m) = ababuzubu_core::mem::usage() {
             println!("MEM {label}: {:.1} MB", m.bytes as f64 / (1024.0 * 1024.0));
         }
     };
@@ -351,19 +345,19 @@ fn readme_shot() {
     ui.global::<crate::Theme>().set_webk(true);
     save(&window, 1280, 760, &path);
     mem_mb("webk-main");
-    if std::env::var_os("OXIGRAM_SHOT_ALL").is_some() {
-        let out_dir = std::path::PathBuf::from(std::env::var("OXIGRAM_SHOT_DIR").unwrap());
+    if std::env::var_os("ABABUZUBU_SHOT_ALL").is_some() {
+        let out_dir = std::path::PathBuf::from(std::env::var("ABABUZUBU_SHOT_DIR").unwrap());
         ui.global::<crate::Theme>().set_webk(false);
         save(&window, 1280, 760, &out_dir.join("screenshot-dark.png"));
         mem_mb("dark-main");
         ui.global::<crate::Theme>().set_webk(true);
-        ui.set_info_title("Oxigram News".into());
+        ui.set_info_title("Ababuzubü News".into());
         ui.set_info_subtitle("1.2K subscribers".into());
         ui.set_info_initial("O".into());
         ui.set_info_color(crate::format::avatar_color(1));
         ui.set_info_can_mute(true);
         ui.set_info_lines(ModelRc::new(VecModel::from(vec![
-            ProfileLine { kind: "username".into(), value: "@oxigram_news".into(), label: "Username".into() },
+            ProfileLine { kind: "username".into(), value: "@ababuzubu_news".into(), label: "Username".into() },
             ProfileLine { kind: "bio".into(), value: "Fast native Telegram client in Rust & Slint (~15 MB RAM).".into(), label: "Bio".into() },
             ProfileLine { kind: "birthday".into(), value: "February 4, 1984".into(), label: "Birthday".into() },
             ProfileLine { kind: "groups".into(), value: "2 common groups".into(), label: "Common groups".into() },
@@ -397,8 +391,8 @@ fn readme_shot() {
         save(&window, 1280, 760, &out_dir.join("screenshot-webk-picker.png"));
         ui.set_picker_open(false);
         // Preview the expandable language picker list inside Settings -> General.
-        crate::i18n::set_language("ru");
-        ui.set_language_code("ru".into());
+        crate::i18n::set_language("tr");
+        ui.set_language_code("tr".into());
         ui.set_language_label("Русский".into());
         ui.set_settings_page("general".into());
         ui.set_settings_open(true);
@@ -414,7 +408,7 @@ fn readme_shot() {
             let byte_start = text.find(needle).unwrap();
             let offset = text[..byte_start].encode_utf16().count() as i32;
             let length = needle.encode_utf16().count() as i32;
-            oxigram_core::store::chats::Entity {
+            ababuzubu_core::store::chats::Entity {
                 kind: kind.into(),
                 offset,
                 length,
@@ -427,11 +421,11 @@ fn readme_shot() {
             span_in(code_text, "pre", "echo ok", None),
         ];
         let code_blocks = crate::links::split_blocks(code_text, &code_entities, 10, true);
-        let edit_src = "hello world\nSee Oxigram docs";
+        let edit_src = "hello world\nSee Ababuzubü docs";
         let edit_entities = [
             span_in(edit_src, "quote", "hello world", None),
             span_in(edit_src, "underline", "hello world", None),
-            span_in(edit_src, "textUrl", "Oxigram", Some("https://github.com/Timon2306/oxigram")),
+            span_in(edit_src, "textUrl", "Ababuzubü", Some("https://github.com/pirtik-sketch/ababuzubu")),
         ];
         let edit_md = crate::links::markdown_for_message(edit_src, &edit_entities, Some(11), true).unwrap();
         let edit_rich = slint::StyledText::from_markdown(&edit_md).unwrap();

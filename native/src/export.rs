@@ -12,9 +12,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 
 use chrono::{Local, TimeZone};
-use oxigram_core::chats;
-use oxigram_core::store::chats::MessageRow;
-use oxigram_core::tr;
+use ababuzubu_core::chats;
+use ababuzubu_core::store::chats::MessageRow;
+use ababuzubu_core::tr;
 use serde::{Deserialize, Serialize};
 
 use crate::{AppWindow, format, menus, run, tg, ui, with_app};
@@ -227,7 +227,7 @@ fn start(mode: String) {
                 },
             );
 
-            Ok::<ExportDone, oxigram_core::error::UiError>(ExportDone::Saved(out_path, all.len(), is_append))
+            Ok::<ExportDone, ababuzubu_core::error::UiError>(ExportDone::Saved(out_path, all.len(), is_append))
         },
         move |res| {
             if let Some(ui) = ui() {

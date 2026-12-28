@@ -1,0 +1,2306 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: ababuzubu\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Language"
+msgstr "Dil"
+
+msgid "As in the system"
+msgstr "Sistemdeki gibi"
+
+msgid "Saved Messages"
+msgstr "Kayıtlı Mesajlar"
+
+msgid "Untitled"
+msgstr "Adsız"
+
+msgid "January {}"
+msgstr "{} Ocak"
+
+msgid "January {}, {}"
+msgstr "{} Ocak {}"
+
+msgid "February {}"
+msgstr "{} Şubat"
+
+msgid "February {}, {}"
+msgstr "{} Şubat {}"
+
+msgid "March {}"
+msgstr "{} Mart"
+
+msgid "March {}, {}"
+msgstr "{} Mart {}"
+
+msgid "April {}"
+msgstr "{} Nisan"
+
+msgid "April {}, {}"
+msgstr "{} Nisan {}"
+
+msgid "May {}"
+msgstr "{} Mayıs"
+
+msgid "May {}, {}"
+msgstr "{} Mayıs {}"
+
+msgid "June {}"
+msgstr "{} Haziran"
+
+msgid "June {}, {}"
+msgstr "{} Haziran {}"
+
+msgid "July {}"
+msgstr "{} Temmuz"
+
+msgid "July {}, {}"
+msgstr "{} Temmuz {}"
+
+msgid "August {}"
+msgstr "{} Ağustos"
+
+msgid "August {}, {}"
+msgstr "{} Ağustos {}"
+
+msgid "September {}"
+msgstr "{} Eylül"
+
+msgid "September {}, {}"
+msgstr "{} Eylül {}"
+
+msgid "October {}"
+msgstr "{} Ekim"
+
+msgid "October {}, {}"
+msgstr "{} Ekim {}"
+
+msgid "November {}"
+msgstr "{} Kasım"
+
+msgid "November {}, {}"
+msgstr "{} Kasım {}"
+
+msgid "December {}"
+msgstr "{} Aralık"
+
+msgid "December {}, {}"
+msgstr "{} Aralık {}"
+
+msgid "online"
+msgstr "çevrimiçi"
+
+msgid "last seen recently"
+msgstr "son görülme yakınlarda"
+
+msgid "last seen within a week"
+msgstr "son görülme bir hafta içinde"
+
+msgid "last seen within a month"
+msgstr "son görülme bir ay içinde"
+
+msgid "last seen a long time ago"
+msgstr "son görülme uzun zaman önce"
+
+msgid "last seen just now"
+msgstr "son görülme az önce"
+
+msgid "last seen {n} minute ago"
+msgid_plural "last seen {n} minutes ago"
+msgstr[0] "son görülme {n} dakika önce"
+msgstr[1] "son görülme {n} dakika önce"
+
+msgid "last seen at {}"
+msgstr "son görülme {}"
+
+msgid "last seen yesterday at {}"
+msgstr "son görülme dün {}"
+
+msgid "last seen {}"
+msgstr "son görülme {}"
+
+msgid "Photo"
+msgstr "Fotoğraf"
+
+msgid "Sticker"
+msgstr "Çıkartma"
+
+msgid "File"
+msgstr "Dosya"
+
+msgid "Video"
+msgstr "Video"
+
+msgid "Video message"
+msgstr "Görüntülü mesaj"
+
+msgid "Voice message"
+msgstr "Sesli mesaj"
+
+msgid "Audio"
+msgstr "Ses"
+
+msgid "Contact"
+msgstr "Kişi"
+
+msgid "Poll"
+msgstr "Anket"
+
+msgid "Location"
+msgstr "Konum"
+
+msgid "Dice"
+msgstr "Zar"
+
+msgid "Attachment"
+msgstr "Ek"
+
+msgid "{} s"
+msgstr "{} sn"
+
+msgid "{} min"
+msgstr "{} dk"
+
+msgid "{} h"
+msgstr "{} sa"
+
+msgid "Telegram asks you to wait {} before trying again."
+msgstr "Telegram tekrar denemeden önce {} beklemeni istiyor."
+
+msgid "Check the keys: api_id is a number, api_hash is 32 characters (0–9, a–f)."
+msgstr "Anahtarları kontrol et: api_id bir sayıdır, api_hash 32 karakterdir (0–9, a–f)."
+
+msgid "Telegram did not accept this api_id / api_hash. Check them and enter them again."
+msgstr "Telegram bu api_id / api_hash değerlerini kabul etmedi. Kontrol edip yeniden gir."
+
+msgid "This api_id is limited by Telegram. You need another key."
+msgstr "Bu api_id Telegram tarafından kısıtlanmış. Başka bir anahtar gerekiyor."
+
+msgid "Invalid phone number. Enter it in international format."
+msgstr "Geçersiz telefon numarası. Uluslararası biçimde gir."
+
+msgid "This number is banned in Telegram."
+msgstr "Bu numara Telegram'da engellenmiş."
+
+msgid "Too many sign-in attempts from this number. Try again later."
+msgstr "Bu numaradan çok fazla giriş denendi. Daha sonra tekrar dene."
+
+msgid "Invalid code."
+msgstr "Geçersiz kod."
+
+msgid "The code has expired. Request a new one."
+msgstr "Kodun süresi doldu. Yeni bir kod iste."
+
+msgid "Enter the code."
+msgstr "Kodu gir."
+
+msgid "Wrong password."
+msgstr "Yanlış parola."
+
+msgid "There is no account with this number. You can only sign up in the official Telegram app."
+msgstr "Bu numaraya ait hesap yok. Yalnızca resmî Telegram uygulamasından kaydolabilirsin."
+
+msgid "Can't reach Telegram. Check your internet and try again."
+msgstr "Telegram'a ulaşılamıyor. İnternetini kontrol edip tekrar dene."
+
+msgid "You are not signed in."
+msgstr "Giriş yapmadın."
+
+msgid "The session was ended on the server. Sign in again."
+msgstr "Oturum sunucuda sonlandırıldı. Yeniden giriş yap."
+
+msgid "This chat is not available yet. Refresh the chat list."
+msgstr "Bu sohbet henüz kullanılamıyor. Sohbet listesini yenile."
+
+msgid "The message is empty."
+msgstr "Mesaj boş."
+
+msgid "The message is longer than 4096 characters."
+msgstr "Mesaj 4096 karakterden uzun."
+
+msgid "You can't write in this chat."
+msgstr "Bu sohbete yazamazsın."
+
+msgid "The user has blocked you."
+msgstr "Kullanıcı seni engelledi."
+
+msgid "This sign-in step is no longer valid. Start signing in again."
+msgstr "Bu giriş adımı artık geçerli değil. Girişe baştan başla."
+
+msgid "Ababuzubü is already running with this account. Close the other window (and the tray icon)."
+msgstr "Ababuzubü bu hesapla zaten çalışıyor. Diğer pencereyi (ve tepsi simgesini) kapat."
+
+msgid "You: "
+msgstr "Sen: "
+
+msgid "Draft: "
+msgstr "Taslak: "
+
+msgid "Archive"
+msgstr "Arşiv"
+
+msgid "Contacts"
+msgstr "Kişiler"
+
+msgid "Search"
+msgstr "Ara"
+
+msgid "edited "
+msgstr "düzenlendi "
+
+msgid "Failed to load"
+msgstr "Yüklenemedi"
+
+msgid "Show"
+msgstr "Göster"
+
+msgid "Telegram API keys"
+msgstr "Telegram API anahtarları"
+
+msgid "Sign in to Telegram"
+msgstr "Telegram'a giriş yap"
+
+msgid "Confirmation code"
+msgstr "Onay kodu"
+
+msgid "Cloud password"
+msgstr "Bulut parolası"
+
+msgid "Ababuzubü is locked"
+msgstr "Ababuzubü kilitli"
+
+msgid "Connecting…"
+msgstr "Bağlanıyor…"
+
+msgid "Ababuzubü works only with your own keys. Get an api_id and api_hash at my.telegram.org → API development tools."
+msgstr "Ababuzubü yalnızca kendi anahtarlarınla çalışır. my.telegram.org → API development tools adresinden api_id ve api_hash al."
+
+msgid "32 characters"
+msgstr "32 karakter"
+
+msgid "Saving…"
+msgstr "Kaydediliyor…"
+
+msgid "Save"
+msgstr "Kaydet"
+
+msgid "Set up proxy"
+msgstr "Proxy ayarla"
+
+msgid "Sending…"
+msgstr "Gönderiliyor…"
+
+msgid "Get code"
+msgstr "Kod al"
+
+msgid "Other API keys"
+msgstr "Başka API anahtarları"
+
+msgid "Code"
+msgstr "Kod"
+
+msgid "Checking…"
+msgstr "Kontrol ediliyor…"
+
+msgid "Sign in"
+msgstr "Giriş yap"
+
+msgid "Different number"
+msgstr "Başka numara"
+
+msgid "Enter passcode"
+msgstr "Şifreyi gir"
+
+msgid "Passcode"
+msgstr "Şifre"
+
+msgid "Unlock"
+msgstr "Kilidi aç"
+
+msgid "Forgot passcode?"
+msgstr "Şifreni mi unuttun?"
+
+msgid "Two-step verification password"
+msgstr "İki adımlı doğrulama parolası"
+
+msgid "Start over"
+msgstr "Baştan başla"
+
+msgid "Re-enter keys"
+msgstr "Anahtarları yeniden gir"
+
+msgid "Notifications"
+msgstr "Bildirimler"
+
+msgid "Data and Storage"
+msgstr "Veri ve Depolama"
+
+msgid "General"
+msgstr "Genel"
+
+msgid "About"
+msgstr "Hakkında"
+
+msgid "Settings"
+msgstr "Ayarlar"
+
+msgid "Phone"
+msgstr "Telefon"
+
+msgid "Username"
+msgstr "Kullanıcı adı"
+
+msgid "Proxy"
+msgstr "Proxy"
+
+msgid "On"
+msgstr "Açık"
+
+msgid "Off"
+msgstr "Kapalı"
+
+msgid "Ababuzubü data on this computer is encrypted. It can't be read without the code; when locked, Ababuzubü disconnects from Telegram."
+msgstr "Ababuzubü'nün bu bilgisayardaki verileri şifreli. Şifre olmadan okunamaz; kilitliyken Ababuzubü Telegram bağlantısını keser."
+
+msgid "The passcode encrypts the session, API keys and chat cache on this computer (Argon2id and ChaCha20-Poly1305). The code is stored only by you: a forgotten code can't be recovered."
+msgstr "Şifre, bu bilgisayardaki oturumu, API anahtarlarını ve sohbet önbelleğini şifreler (Argon2id ve ChaCha20-Poly1305). Şifreyi yalnızca sen bilirsin: unutulan şifre kurtarılamaz."
+
+msgid "New passcode (at least 4 characters)"
+msgstr "Yeni şifre (en az 4 karakter)"
+
+msgid "Repeat passcode"
+msgstr "Şifreyi tekrarla"
+
+msgid "Turn on passcode"
+msgstr "Şifreyi etkinleştir"
+
+msgid "Lock now (Ctrl+L)"
+msgstr "Şimdi kilitle (Ctrl+L)"
+
+msgid "Change passcode"
+msgstr "Şifreyi değiştir"
+
+msgid "Current passcode"
+msgstr "Geçerli şifre"
+
+msgid "New passcode"
+msgstr "Yeni şifre"
+
+msgid "Repeat"
+msgstr "Tekrar"
+
+msgid "Change"
+msgstr "Değiştir"
+
+msgid "Turn off"
+msgstr "Kapat"
+
+msgid "Turn off passcode"
+msgstr "Şifreyi kapat"
+
+msgid "Log Out"
+msgstr "Çıkış Yap"
+
+msgid "Text size"
+msgstr "Yazı boyutu"
+
+msgid "Clear"
+msgstr "Temizle"
+
+msgid "A lightweight Telegram client in Rust."
+msgstr "Rust ile yazılmış hafif bir Telegram istemcisi."
+
+msgid "You use your own API keys, stored only on this computer. You can change them after logging out."
+msgstr "Yalnızca bu bilgisayarda saklanan kendi API anahtarlarını kullanırsın. Çıkış yaptıktan sonra değiştirebilirsin."
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Disabled"
+msgstr "Devre dışı"
+
+msgid "Search in archive"
+msgstr "Arşivde ara"
+
+msgid "No connection, reconnecting…"
+msgstr "Bağlantı yok, yeniden bağlanıyor…"
+
+msgid "Chats"
+msgstr "Sohbetler"
+
+msgid "Global search"
+msgstr "Genel arama"
+
+msgid "Messages"
+msgstr "Mesajlar"
+
+msgid "Forward"
+msgstr "İlet"
+
+msgid "Delete"
+msgstr "Sil"
+
+msgid "Cancel"
+msgstr "İptal"
+
+msgid "Search in chat"
+msgstr "Sohbette ara"
+
+msgid "Unmute"
+msgstr "Sesi aç"
+
+msgid "Mute"
+msgstr "Sessize al"
+
+msgid "Message"
+msgstr "Mesaj"
+
+msgid "Info"
+msgstr "Bilgi"
+
+msgid "Loading…"
+msgstr "Yükleniyor…"
+
+msgid "Refresh chats"
+msgstr "Sohbetleri yenile"
+
+msgid "Free up memory"
+msgstr "Belleği boşalt"
+
+msgid "Use proxy"
+msgstr "Proxy kullan"
+
+msgid "Bypass blocking (WebSocket)"
+msgstr "Engeli aş (WebSocket)"
+
+msgid "No server of your own: via Telegram Web"
+msgstr "Kendi sunucun gerekmez: Telegram Web üzerinden"
+
+msgid "MTProto · soon"
+msgstr "MTProto · yakında"
+
+msgid "Address, e.g. 127.0.0.1"
+msgstr "Adres, ör. 127.0.0.1"
+
+msgid "Port"
+msgstr "Port"
+
+msgid "Username (if required)"
+msgstr "Kullanıcı adı (gerekiyorsa)"
+
+msgid "Password"
+msgstr "Parola"
+
+msgid "Check"
+msgstr "Denetle"
+
+msgid "Forward to…"
+msgstr "Şuraya ilet…"
+
+msgid "Send photo"
+msgstr "Fotoğraf gönder"
+
+msgid "Send file"
+msgstr "Dosya gönder"
+
+msgid "Compress images"
+msgstr "Resimleri sıkıştır"
+
+msgid "Compress image"
+msgstr "Resmi sıkıştır"
+
+msgid "Caption"
+msgstr "Açıklama"
+
+msgid "Add"
+msgstr "Ekle"
+
+msgid "Send"
+msgstr "Gönder"
+
+msgid "Drop files to send"
+msgstr "Göndermek için dosyaları bırak"
+
+msgid "Password (hint: {})"
+msgstr "Parola (ipucu: {})"
+
+msgid "Auto-lock: {}"
+msgstr "Otomatik kilit: {}"
+
+msgid "Media cache: {}"
+msgstr "Medya önbelleği: {}"
+
+msgid "Selected: {}"
+msgstr "Seçilen: {}"
+
+msgid "Notifications: {}"
+msgstr "Bildirimler: {}"
+
+msgid "Send {}"
+msgstr "Gönder: {}"
+
+msgid "Russia"
+msgstr "Rusya"
+
+msgid "Ukraine"
+msgstr "Ukrayna"
+
+msgid "Belarus"
+msgstr "Belarus"
+
+msgid "Kazakhstan"
+msgstr "Kazakistan"
+
+msgid "United States"
+msgstr "Amerika Birleşik Devletleri"
+
+msgid "Canada"
+msgstr "Kanada"
+
+msgid "Afghanistan"
+msgstr "Afganistan"
+
+msgid "Åland Islands"
+msgstr "Åland Adaları"
+
+msgid "Albania"
+msgstr "Arnavutluk"
+
+msgid "Algeria"
+msgstr "Cezayir"
+
+msgid "American Samoa"
+msgstr "Amerikan Samoası"
+
+msgid "Andorra"
+msgstr "Andorra"
+
+msgid "Angola"
+msgstr "Angola"
+
+msgid "Anguilla"
+msgstr "Anguilla"
+
+msgid "Antigua & Barbuda"
+msgstr "Antigua ve Barbuda"
+
+msgid "Argentina"
+msgstr "Arjantin"
+
+msgid "Armenia"
+msgstr "Ermenistan"
+
+msgid "Aruba"
+msgstr "Aruba"
+
+msgid "Australia"
+msgstr "Avustralya"
+
+msgid "Austria"
+msgstr "Avusturya"
+
+msgid "Azerbaijan"
+msgstr "Azerbaycan"
+
+msgid "Bahamas"
+msgstr "Bahamalar"
+
+msgid "Bahrain"
+msgstr "Bahreyn"
+
+msgid "Bangladesh"
+msgstr "Bangladeş"
+
+msgid "Barbados"
+msgstr "Barbados"
+
+msgid "Belgium"
+msgstr "Belçika"
+
+msgid "Belize"
+msgstr "Belize"
+
+msgid "Benin"
+msgstr "Benin"
+
+msgid "Bermuda"
+msgstr "Bermuda"
+
+msgid "Bhutan"
+msgstr "Butan"
+
+msgid "Bolivia"
+msgstr "Bolivya"
+
+msgid "Bosnia & Herzegovina"
+msgstr "Bosna-Hersek"
+
+msgid "Botswana"
+msgstr "Botsvana"
+
+msgid "Brazil"
+msgstr "Brezilya"
+
+msgid "British Virgin Islands"
+msgstr "Britanya Virjin Adaları"
+
+msgid "Brunei"
+msgstr "Brunei"
+
+msgid "Bulgaria"
+msgstr "Bulgaristan"
+
+msgid "Burkina Faso"
+msgstr "Burkina Faso"
+
+msgid "Burundi"
+msgstr "Burundi"
+
+msgid "Cambodia"
+msgstr "Kamboçya"
+
+msgid "Cameroon"
+msgstr "Kamerun"
+
+msgid "Cape Verde"
+msgstr "Cabo Verde"
+
+msgid "Caribbean Netherlands"
+msgstr "Karayip Hollandası"
+
+msgid "Cayman Islands"
+msgstr "Cayman Adaları"
+
+msgid "Central African Republic"
+msgstr "Orta Afrika Cumhuriyeti"
+
+msgid "Chad"
+msgstr "Çad"
+
+msgid "Chile"
+msgstr "Şili"
+
+msgid "China"
+msgstr "Çin"
+
+msgid "Christmas Island"
+msgstr "Christmas Adası"
+
+msgid "Cocos (Keeling) Islands"
+msgstr "Cocos (Keeling) Adaları"
+
+msgid "Colombia"
+msgstr "Kolombiya"
+
+msgid "Comoros"
+msgstr "Komorlar"
+
+msgid "Congo - Brazzaville"
+msgstr "Kongo - Brazavil"
+
+msgid "Congo - Kinshasa"
+msgstr "Kongo - Kinşasa"
+
+msgid "Cook Islands"
+msgstr "Cook Adaları"
+
+msgid "Costa Rica"
+msgstr "Kosta Rika"
+
+msgid "Côte d’Ivoire"
+msgstr "Fildişi Sahili"
+
+msgid "Croatia"
+msgstr "Hırvatistan"
+
+msgid "Cuba"
+msgstr "Küba"
+
+msgid "Curaçao"
+msgstr "Curaçao"
+
+msgid "Cyprus"
+msgstr "Kıbrıs"
+
+msgid "Czechia"
+msgstr "Çekya"
+
+msgid "Denmark"
+msgstr "Danimarka"
+
+msgid "Djibouti"
+msgstr "Cibuti"
+
+msgid "Dominica"
+msgstr "Dominika"
+
+msgid "Dominican Republic"
+msgstr "Dominik Cumhuriyeti"
+
+msgid "Ecuador"
+msgstr "Ekvador"
+
+msgid "Egypt"
+msgstr "Mısır"
+
+msgid "El Salvador"
+msgstr "El Salvador"
+
+msgid "Equatorial Guinea"
+msgstr "Ekvator Ginesi"
+
+msgid "Eritrea"
+msgstr "Eritre"
+
+msgid "Estonia"
+msgstr "Estonya"
+
+msgid "Eswatini"
+msgstr "Esvatini"
+
+msgid "Ethiopia"
+msgstr "Etiyopya"
+
+msgid "Falkland Islands"
+msgstr "Falkland Adaları"
+
+msgid "Faroe Islands"
+msgstr "Faroe Adaları"
+
+msgid "Fiji"
+msgstr "Fiji"
+
+msgid "Finland"
+msgstr "Finlandiya"
+
+msgid "France"
+msgstr "Fransa"
+
+msgid "French Guiana"
+msgstr "Fransız Guyanası"
+
+msgid "French Polynesia"
+msgstr "Fransız Polinezyası"
+
+msgid "Gabon"
+msgstr "Gabon"
+
+msgid "Gambia"
+msgstr "Gambiya"
+
+msgid "Georgia"
+msgstr "Gürcistan"
+
+msgid "Germany"
+msgstr "Almanya"
+
+msgid "Ghana"
+msgstr "Gana"
+
+msgid "Gibraltar"
+msgstr "Cebelitarık"
+
+msgid "Greece"
+msgstr "Yunanistan"
+
+msgid "Greenland"
+msgstr "Grönland"
+
+msgid "Grenada"
+msgstr "Grenada"
+
+msgid "Guadeloupe"
+msgstr "Guadeloupe"
+
+msgid "Guam"
+msgstr "Guam"
+
+msgid "Guatemala"
+msgstr "Guatemala"
+
+msgid "United Kingdom"
+msgstr "Birleşik Krallık"
+
+msgid "Guernsey"
+msgstr "Guernsey"
+
+msgid "Guinea"
+msgstr "Gine"
+
+msgid "Guinea-Bissau"
+msgstr "Gine-Bissau"
+
+msgid "Guyana"
+msgstr "Guyana"
+
+msgid "Haiti"
+msgstr "Haiti"
+
+msgid "Honduras"
+msgstr "Honduras"
+
+msgid "Hong Kong"
+msgstr "Hong Kong"
+
+msgid "Hungary"
+msgstr "Macaristan"
+
+msgid "Iceland"
+msgstr "İzlanda"
+
+msgid "India"
+msgstr "Hindistan"
+
+msgid "Indonesia"
+msgstr "Endonezya"
+
+msgid "Iran"
+msgstr "İran"
+
+msgid "Iraq"
+msgstr "Irak"
+
+msgid "Ireland"
+msgstr "İrlanda"
+
+msgid "Isle of Man"
+msgstr "Man Adası"
+
+msgid "Israel"
+msgstr "İsrail"
+
+msgid "Italy"
+msgstr "İtalya"
+
+msgid "Jamaica"
+msgstr "Jamaika"
+
+msgid "Japan"
+msgstr "Japonya"
+
+msgid "Jersey"
+msgstr "Jersey"
+
+msgid "Jordan"
+msgstr "Ürdün"
+
+msgid "Kenya"
+msgstr "Kenya"
+
+msgid "Kiribati"
+msgstr "Kiribati"
+
+msgid "Kosovo"
+msgstr "Kosova"
+
+msgid "Kuwait"
+msgstr "Kuveyt"
+
+msgid "Kyrgyzstan"
+msgstr "Kırgızistan"
+
+msgid "Laos"
+msgstr "Laos"
+
+msgid "Latvia"
+msgstr "Letonya"
+
+msgid "Lebanon"
+msgstr "Lübnan"
+
+msgid "Lesotho"
+msgstr "Lesotho"
+
+msgid "Liberia"
+msgstr "Liberya"
+
+msgid "Libya"
+msgstr "Libya"
+
+msgid "Liechtenstein"
+msgstr "Liechtenstein"
+
+msgid "Lithuania"
+msgstr "Litvanya"
+
+msgid "Luxembourg"
+msgstr "Lüksemburg"
+
+msgid "Macao"
+msgstr "Makao"
+
+msgid "Madagascar"
+msgstr "Madagaskar"
+
+msgid "Malawi"
+msgstr "Malavi"
+
+msgid "Malaysia"
+msgstr "Malezya"
+
+msgid "Maldives"
+msgstr "Maldivler"
+
+msgid "Mali"
+msgstr "Mali"
+
+msgid "Malta"
+msgstr "Malta"
+
+msgid "Marshall Islands"
+msgstr "Marshall Adaları"
+
+msgid "Martinique"
+msgstr "Martinik"
+
+msgid "Mauritania"
+msgstr "Moritanya"
+
+msgid "Mauritius"
+msgstr "Mauritius"
+
+msgid "Mayotte"
+msgstr "Mayotte"
+
+msgid "Mexico"
+msgstr "Meksika"
+
+msgid "Micronesia"
+msgstr "Mikronezya"
+
+msgid "Moldova"
+msgstr "Moldova"
+
+msgid "Monaco"
+msgstr "Monako"
+
+msgid "Mongolia"
+msgstr "Moğolistan"
+
+msgid "Montenegro"
+msgstr "Karadağ"
+
+msgid "Montserrat"
+msgstr "Montserrat"
+
+msgid "Morocco"
+msgstr "Fas"
+
+msgid "Mozambique"
+msgstr "Mozambik"
+
+msgid "Myanmar"
+msgstr "Myanmar"
+
+msgid "Namibia"
+msgstr "Namibya"
+
+msgid "Nauru"
+msgstr "Nauru"
+
+msgid "Nepal"
+msgstr "Nepal"
+
+msgid "Netherlands"
+msgstr "Hollanda"
+
+msgid "New Caledonia"
+msgstr "Yeni Kaledonya"
+
+msgid "New Zealand"
+msgstr "Yeni Zelanda"
+
+msgid "Nicaragua"
+msgstr "Nikaragua"
+
+msgid "Niger"
+msgstr "Nijer"
+
+msgid "Nigeria"
+msgstr "Nijerya"
+
+msgid "Niue"
+msgstr "Niue"
+
+msgid "Norfolk Island"
+msgstr "Norfolk Adası"
+
+msgid "North Korea"
+msgstr "Kuzey Kore"
+
+msgid "North Macedonia"
+msgstr "Kuzey Makedonya"
+
+msgid "Northern Mariana Islands"
+msgstr "Kuzey Mariana Adaları"
+
+msgid "Norway"
+msgstr "Norveç"
+
+msgid "Svalbard & Jan Mayen"
+msgstr "Svalbard ve Jan Mayen"
+
+msgid "Oman"
+msgstr "Umman"
+
+msgid "Pakistan"
+msgstr "Pakistan"
+
+msgid "Palau"
+msgstr "Palau"
+
+msgid "Palestine"
+msgstr "Filistin"
+
+msgid "Panama"
+msgstr "Panama"
+
+msgid "Papua New Guinea"
+msgstr "Papua Yeni Gine"
+
+msgid "Paraguay"
+msgstr "Paraguay"
+
+msgid "Peru"
+msgstr "Peru"
+
+msgid "Philippines"
+msgstr "Filipinler"
+
+msgid "Poland"
+msgstr "Polonya"
+
+msgid "Portugal"
+msgstr "Portekiz"
+
+msgid "Puerto Rico"
+msgstr "Porto Riko"
+
+msgid "Qatar"
+msgstr "Katar"
+
+msgid "Réunion"
+msgstr "Réunion"
+
+msgid "Romania"
+msgstr "Romanya"
+
+msgid "Rwanda"
+msgstr "Ruanda"
+
+msgid "Samoa"
+msgstr "Samoa"
+
+msgid "San Marino"
+msgstr "San Marino"
+
+msgid "São Tomé & Príncipe"
+msgstr "São Tomé ve Príncipe"
+
+msgid "Saudi Arabia"
+msgstr "Suudi Arabistan"
+
+msgid "Senegal"
+msgstr "Senegal"
+
+msgid "Serbia"
+msgstr "Sırbistan"
+
+msgid "Seychelles"
+msgstr "Seyşeller"
+
+msgid "Sierra Leone"
+msgstr "Sierra Leone"
+
+msgid "Singapore"
+msgstr "Singapur"
+
+msgid "Sint Maarten"
+msgstr "Sint Maarten"
+
+msgid "Slovakia"
+msgstr "Slovakya"
+
+msgid "Slovenia"
+msgstr "Slovenya"
+
+msgid "Solomon Islands"
+msgstr "Solomon Adaları"
+
+msgid "Somalia"
+msgstr "Somali"
+
+msgid "South Africa"
+msgstr "Güney Afrika"
+
+msgid "South Korea"
+msgstr "Güney Kore"
+
+msgid "South Sudan"
+msgstr "Güney Sudan"
+
+msgid "Spain"
+msgstr "İspanya"
+
+msgid "Sri Lanka"
+msgstr "Sri Lanka"
+
+msgid "St. Barthélemy"
+msgstr "Saint Barthélemy"
+
+msgid "St. Helena"
+msgstr "Saint Helena"
+
+msgid "St. Kitts & Nevis"
+msgstr "Saint Kitts ve Nevis"
+
+msgid "St. Lucia"
+msgstr "Saint Lucia"
+
+msgid "St. Martin"
+msgstr "Saint Martin"
+
+msgid "St. Pierre & Miquelon"
+msgstr "Saint Pierre ve Miquelon"
+
+msgid "St. Vincent & Grenadines"
+msgstr "Saint Vincent ve Grenadinler"
+
+msgid "Sudan"
+msgstr "Sudan"
+
+msgid "Suriname"
+msgstr "Surinam"
+
+msgid "Sweden"
+msgstr "İsveç"
+
+msgid "Switzerland"
+msgstr "İsviçre"
+
+msgid "Syria"
+msgstr "Suriye"
+
+msgid "Taiwan"
+msgstr "Tayvan"
+
+msgid "Tajikistan"
+msgstr "Tacikistan"
+
+msgid "Tanzania"
+msgstr "Tanzanya"
+
+msgid "Thailand"
+msgstr "Tayland"
+
+msgid "Timor-Leste"
+msgstr "Timor-Leste"
+
+msgid "Togo"
+msgstr "Togo"
+
+msgid "Tokelau"
+msgstr "Tokelau"
+
+msgid "Tonga"
+msgstr "Tonga"
+
+msgid "Trinidad & Tobago"
+msgstr "Trinidad ve Tobago"
+
+msgid "Tunisia"
+msgstr "Tunus"
+
+msgid "Turkey"
+msgstr "Türkiye"
+
+msgid "Turkmenistan"
+msgstr "Türkmenistan"
+
+msgid "Turks & Caicos Islands"
+msgstr "Turks ve Caicos Adaları"
+
+msgid "Tuvalu"
+msgstr "Tuvalu"
+
+msgid "U.S. Virgin Islands"
+msgstr "ABD Virjin Adaları"
+
+msgid "Uganda"
+msgstr "Uganda"
+
+msgid "United Arab Emirates"
+msgstr "Birleşik Arap Emirlikleri"
+
+msgid "Uruguay"
+msgstr "Uruguay"
+
+msgid "Uzbekistan"
+msgstr "Özbekistan"
+
+msgid "Vanuatu"
+msgstr "Vanuatu"
+
+msgid "Vatican City"
+msgstr "Vatikan"
+
+msgid "Venezuela"
+msgstr "Venezuela"
+
+msgid "Vietnam"
+msgstr "Vietnam"
+
+msgid "Wallis & Futuna"
+msgstr "Wallis ve Futuna"
+
+msgid "Western Sahara"
+msgstr "Batı Sahra"
+
+msgid "Yemen"
+msgstr "Yemen"
+
+msgid "Zambia"
+msgstr "Zambiya"
+
+msgid "Zimbabwe"
+msgstr "Zimbabve"
+
+msgid "Open a chat to send files"
+msgstr "Dosya göndermek için bir sohbet aç"
+
+msgid "You can't write in this chat"
+msgstr "Bu sohbete yazamazsın"
+
+msgid "A file can't be attached while editing"
+msgstr "Düzenleme sırasında dosya eklenemez"
+
+msgid "Nothing to send: the files are empty or are folders"
+msgstr "Gönderilecek bir şey yok: dosyalar boş veya klasör"
+
+msgid "Choose files"
+msgstr "Dosya seç"
+
+msgid "Wait for the sending to finish"
+msgstr "Gönderimin bitmesini bekle"
+
+msgid "Reading the video, one moment…"
+msgstr "Video okunuyor, bir saniye…"
+
+msgid "The caption is longer than 1024 characters"
+msgstr "Açıklama 1024 karakterden uzun"
+
+msgid "Sending cancelled"
+msgstr "Gönderim iptal edildi"
+
+msgid "The file is empty."
+msgstr "Dosya boş."
+
+msgid "The file is too big: Ababuzubü sends files up to 512 MB."
+msgstr "Dosya çok büyük: Ababuzubü en fazla 512 MB'lık dosya gönderir."
+
+msgid "Could not read the file. It may have been deleted or be in use by another program."
+msgstr "Dosya okunamadı. Silinmiş veya başka bir programca kullanılıyor olabilir."
+
+msgid "Could not upload the file. Check your connection and try again."
+msgstr "Dosya yüklenemedi. Bağlantını kontrol edip tekrar dene."
+
+msgid "The caption is longer than 1024 characters."
+msgstr "Açıklama 1024 karakterden uzun."
+
+msgid "Telegram did not accept the picture as a photo. Send it uncompressed, as a file."
+msgstr "Telegram resmi fotoğraf olarak kabul etmedi. Sıkıştırmadan, dosya olarak gönder."
+
+msgid "Telegram did not accept the file."
+msgstr "Telegram dosyayı kabul etmedi."
+
+msgid "You can't send files like this in this chat."
+msgstr "Bu sohbete bu tür dosyalar gönderemezsin."
+
+msgid "Sending: {}"
+msgstr "Gönderiliyor: {}"
+
+msgid "Sending: {} of {}"
+msgstr "Gönderiliyor: {} / {}"
+
+msgid "{n} file"
+msgid_plural "{n} files"
+msgstr[0] "{n} dosya"
+msgstr[1] "{n} dosya"
+
+msgid "You created the group «{}»"
+msgstr "«{}» grubunu oluşturdun"
+
+msgid "{} created the group «{}»"
+msgstr "{}, «{}» grubunu oluşturdu"
+
+msgid "You changed the group name to «{}»"
+msgstr "Grup adını «{}» yaptın"
+
+msgid "{} changed the group name to «{}»"
+msgstr "{}, grup adını «{}» yaptı"
+
+msgid "You updated the group photo"
+msgstr "Grup fotoğrafını güncelledin"
+
+msgid "{} updated the group photo"
+msgstr "{} grup fotoğrafını güncelledi"
+
+msgid "You removed the group photo"
+msgstr "Grup fotoğrafını kaldırdın"
+
+msgid "{} removed the group photo"
+msgstr "{} grup fotoğrafını kaldırdı"
+
+msgid "You joined the group"
+msgstr "Gruba katıldın"
+
+msgid "{} joined the group"
+msgstr "{} gruba katıldı"
+
+msgid "You added members"
+msgstr "Üye ekledin"
+
+msgid "{} added members"
+msgstr "{} üye ekledi"
+
+msgid "You left the group"
+msgstr "Gruptan ayrıldın"
+
+msgid "{} left the group"
+msgstr "{} gruptan ayrıldı"
+
+msgid "You removed a member"
+msgstr "Bir üyeyi çıkardın"
+
+msgid "{} removed a member"
+msgstr "{} bir üyeyi çıkardı"
+
+msgid "You joined via an invite link"
+msgstr "Davet bağlantısıyla katıldın"
+
+msgid "{} joined via an invite link"
+msgstr "{} davet bağlantısıyla katıldı"
+
+msgid "You were accepted into the group"
+msgstr "Gruba kabul edildin"
+
+msgid "{} was accepted into the group"
+msgstr "{} gruba kabul edildi"
+
+msgid "You pinned a message"
+msgstr "Bir mesajı sabitledin"
+
+msgid "{} pinned a message"
+msgstr "{} bir mesajı sabitledi"
+
+msgid "You are now on Telegram"
+msgstr "Artık Telegram'dasın"
+
+msgid "{} is now on Telegram"
+msgstr "{} artık Telegram'da"
+
+msgid "You took a screenshot"
+msgstr "Ekran görüntüsü aldın"
+
+msgid "{} took a screenshot"
+msgstr "{} ekran görüntüsü aldı"
+
+msgid "Channel «{}» created"
+msgstr "«{}» kanalı oluşturuldu"
+
+msgid "The group was upgraded to a supergroup"
+msgstr "Grup süper gruba yükseltildi"
+
+msgid "History cleared"
+msgstr "Geçmiş temizlendi"
+
+msgid "Outgoing video call"
+msgstr "Giden görüntülü arama"
+
+msgid "Incoming video call"
+msgstr "Gelen görüntülü arama"
+
+msgid "Outgoing call"
+msgstr "Giden arama"
+
+msgid "Incoming call"
+msgstr "Gelen arama"
+
+msgid "Video chat"
+msgstr "Görüntülü sohbet"
+
+msgid "Topic «{}» created"
+msgstr "«{}» konusu oluşturuldu"
+
+msgid "Service message"
+msgstr "Hizmet mesajı"
+
+msgid "Someone"
+msgstr "Birisi"
+
+msgid "New message"
+msgstr "Yeni mesaj"
+
+msgid "bot"
+msgstr "bot"
+
+msgid "Private chat"
+msgstr "Özel sohbet"
+
+msgid "Channel"
+msgstr "Kanal"
+
+msgid "Group"
+msgstr "Grup"
+
+msgid "Link"
+msgstr "Bağlantı"
+
+msgid "Birthday"
+msgstr "Doğum günü"
+
+msgid "Description"
+msgstr "Açıklama"
+
+msgid "Bio"
+msgstr "Hakkında"
+
+msgid "Common groups"
+msgstr "Ortak gruplar"
+
+msgid "Invite link"
+msgstr "Davet bağlantısı"
+
+msgid "{}, {} online"
+msgstr "{}, {} çevrimiçi"
+
+msgid "{n} subscriber"
+msgid_plural "{n} subscribers"
+msgstr[0] "{n} abone"
+msgstr[1] "{n} abone"
+
+msgid "{n} member"
+msgid_plural "{n} members"
+msgstr[0] "{n} üye"
+msgstr[1] "{n} üye"
+
+msgid "{n} comment"
+msgid_plural "{n} comments"
+msgstr[0] "{n} yorum"
+msgstr[1] "{n} yorum"
+
+msgid "Answer it in the Telegram app: calls are not supported yet"
+msgstr "Telegram uygulamasından yanıtla: aramalar henüz desteklenmiyor"
+
+msgid "{n} common group"
+msgid_plural "{n} common groups"
+msgstr[0] "{n} ortak grup"
+msgstr[1] "{n} ortak grup"
+
+msgid "Copy Link"
+msgstr "Bağlantıyı Kopyala"
+
+msgid "Copy: {}"
+msgstr "Kopyala: {}"
+
+msgid "Open"
+msgstr "Aç"
+
+msgid "Unpin"
+msgstr "Sabitlemeyi Kaldır"
+
+msgid "Pin"
+msgstr "Sabitle"
+
+msgid "Mark as Read"
+msgstr "Okundu İşaretle"
+
+msgid "Mark as Unread"
+msgstr "Okunmadı İşaretle"
+
+msgid "Unarchive"
+msgstr "Arşivden Çıkar"
+
+msgid "Clear History"
+msgstr "Geçmişi Temizle"
+
+msgid "Leave Group"
+msgstr "Gruptan Ayrıl"
+
+msgid "Leave Channel"
+msgstr "Kanaldan Ayrıl"
+
+msgid "Delete Chat"
+msgstr "Sohbeti Sil"
+
+msgid "Reply"
+msgstr "Yanıtla"
+
+msgid "Copy Image"
+msgstr "Resmi Kopyala"
+
+msgid "Copy Text"
+msgstr "Metni Kopyala"
+
+msgid "Select Text"
+msgstr "Metin Seç"
+
+msgid "Edit"
+msgstr "Düzenle"
+
+msgid "Select"
+msgstr "Seç"
+
+msgid "Copy Frame"
+msgstr "Kareyi Kopyala"
+
+msgid "Show in Folder"
+msgstr "Klasörde Göster"
+
+msgid "Copy Caption"
+msgstr "Açıklamayı Kopyala"
+
+msgid "{} of {}"
+msgstr "{} / {}"
+
+msgid "Loading… {}"
+msgstr "Yükleniyor… {}"
+
+msgid "Frame copied"
+msgstr "Kare kopyalandı"
+
+msgid "Could not copy the frame"
+msgstr "Kare kopyalanamadı"
+
+msgid "Image copied"
+msgstr "Resim kopyalandı"
+
+msgid "Could not copy the image"
+msgstr "Resim kopyalanamadı"
+
+msgid "Copying…"
+msgstr "Kopyalanıyor…"
+
+msgid "This video format is not supported yet"
+msgstr "Bu video biçimi henüz desteklenmiyor"
+
+msgid "Could not open the image"
+msgstr "Resim açılamadı"
+
+msgid "There is no Downloads folder"
+msgstr "İndirilenler klasörü yok"
+
+msgid "Could not save"
+msgstr "Kaydedilemedi"
+
+msgid "Could not open the player"
+msgstr "Oynatıcı açılamadı"
+
+msgid "typing…"
+msgstr "yazıyor…"
+
+msgid "{} is typing…"
+msgstr "{} yazıyor…"
+
+msgid "recording a voice message…"
+msgstr "sesli mesaj kaydediyor…"
+
+msgid "{} is recording a voice message…"
+msgstr "{} sesli mesaj kaydediyor…"
+
+msgid "recording a video message…"
+msgstr "görüntülü mesaj kaydediyor…"
+
+msgid "{} is recording a video message…"
+msgstr "{} görüntülü mesaj kaydediyor…"
+
+msgid "sending a video…"
+msgstr "video gönderiyor…"
+
+msgid "{} is sending a video…"
+msgstr "{} video gönderiyor…"
+
+msgid "sending a photo…"
+msgstr "fotoğraf gönderiyor…"
+
+msgid "{} is sending a photo…"
+msgstr "{} fotoğraf gönderiyor…"
+
+msgid "sending a file…"
+msgstr "dosya gönderiyor…"
+
+msgid "{} is sending a file…"
+msgstr "{} dosya gönderiyor…"
+
+msgid "choosing a sticker…"
+msgstr "çıkartma seçiyor…"
+
+msgid "{} is choosing a sticker…"
+msgstr "{} çıkartma seçiyor…"
+
+msgid "{} and {} are typing…"
+msgstr "{} ve {} yazıyor…"
+
+msgid "{n} person is typing…"
+msgid_plural "{n} people are typing…"
+msgstr[0] "{n} kişi yazıyor…"
+msgstr[1] "{n} kişi yazıyor…"
+
+msgid "{} KB"
+msgstr "{} KB"
+
+msgid "{} MB"
+msgstr "{} MB"
+
+msgid "{} GB"
+msgstr "{} GB"
+
+msgid "Sign out?"
+msgstr "Çıkış yapılsın mı?"
+
+msgid "The session and cache on this computer will be deleted."
+msgstr "Bu bilgisayardaki oturum ve önbellek silinecek."
+
+msgid "Sign Out"
+msgstr "Çıkış Yap"
+
+msgid "Clear history?"
+msgstr "Geçmiş temizlensin mi?"
+
+msgid "Messages in the chat «{}» will be deleted for you. This cannot be undone."
+msgstr "«{}» sohbetindeki mesajlar senin için silinecek. Bu işlem geri alınamaz."
+
+msgid "Leave group?"
+msgstr "Gruptan ayrılınsın mı?"
+
+msgid "Leave channel?"
+msgstr "Kanaldan ayrılınsın mı?"
+
+msgid "Delete chat?"
+msgstr "Sohbet silinsin mi?"
+
+msgid "Leave"
+msgstr "Ayrıl"
+
+msgid "«{}» will disappear from your chat list."
+msgstr "«{}» sohbet listenden kaybolacak."
+
+msgid "Cache cleared"
+msgstr "Önbellek temizlendi"
+
+msgid "You"
+msgstr "Sen"
+
+msgid "Nothing found"
+msgstr "Hiçbir şey bulunamadı"
+
+msgid "Found: {}"
+msgstr "Bulunan: {}"
+
+msgid "Searching messages…"
+msgstr "Mesajlar aranıyor…"
+
+msgid "Done: the chat was added to your list"
+msgstr "Tamam: sohbet listene eklendi"
+
+msgid "Works, Telegram is reachable ({} ms)"
+msgstr "Çalışıyor, Telegram'a ulaşılıyor ({} ms)"
+
+msgid "Proxy saved"
+msgstr "Proxy kaydedildi"
+
+msgid "MTProto proxies are not supported yet: choose SOCKS5 or HTTP."
+msgstr "MTProto proxy henüz desteklenmiyor: SOCKS5 veya HTTP seç."
+
+msgid "Check the proxy address."
+msgstr "Proxy adresini kontrol et."
+
+msgid "The port is a number from 1 to 65535."
+msgstr "Port 1 ile 65535 arasında bir sayıdır."
+
+msgid "The proxy did not answer within 10 seconds."
+msgstr "Proxy 10 saniye içinde yanıt vermedi."
+
+msgid "Telegram web addresses are unreachable: {}"
+msgstr "Telegram web adreslerine ulaşılamıyor: {}"
+
+msgid "The proxy is unreachable: check the address and port."
+msgstr "Proxy'ye ulaşılamıyor: adresi ve portu kontrol et."
+
+msgid "The proxy did not accept the username or password."
+msgstr "Proxy kullanıcı adını veya parolayı kabul etmedi."
+
+msgid "Could not connect through the proxy: {}"
+msgstr "Proxy üzerinden bağlanılamadı: {}"
+
+msgid "Text copied"
+msgstr "Metin kopyalandı"
+
+msgid "Message pinned"
+msgstr "Mesaj sabitlendi"
+
+msgid "Reply to {}"
+msgstr "Yanıtlanan: {}"
+
+msgid "Editing"
+msgstr "Düzenleniyor"
+
+msgid "Also delete for the other person"
+msgstr "Karşı taraf için de sil"
+
+msgid "Also delete for everyone"
+msgstr "Herkes için sil"
+
+msgid "Delete message?"
+msgstr "Mesaj silinsin mi?"
+
+msgid "This action cannot be undone."
+msgstr "Bu işlem geri alınamaz."
+
+msgid "Could not delete: {}"
+msgstr "Silinemedi: {}"
+
+msgid "Forwarded"
+msgstr "İletildi"
+
+msgid "Delete {n} message?"
+msgid_plural "Delete {n} messages?"
+msgstr[0] "{n} mesaj silinsin mi?"
+msgstr[1] "{n} mesaj silinsin mi?"
+
+msgid "channel"
+msgstr "kanal"
+
+msgid "group"
+msgstr "grup"
+
+msgid "Subscribe"
+msgstr "Abone ol"
+
+msgid "Join"
+msgstr "Katıl"
+
+msgid "{n} chat"
+msgid_plural "{n} chats"
+msgstr[0] "{n} sohbet"
+msgstr[1] "{n} sohbet"
+
+msgid "Profile pictures"
+msgstr "Profil fotoğrafları"
+
+msgid "Without them, a coloured circle with a letter."
+msgstr "Kapalıyken yerine harfli renkli bir daire görünür."
+
+msgid "Load images automatically"
+msgstr "Resimleri otomatik yükle"
+
+msgid "Without this, an image or a video preview loads on click. Works together with pictures."
+msgstr "Kapalıyken resim veya video önizlemesi tıklayınca yüklenir. Resimlerle birlikte çalışır."
+
+msgid "Play GIFs and stickers"
+msgstr "GIF ve çıkartmaları oynat"
+
+msgid "Without this, they stay still until you open them. Works together with pictures."
+msgstr "Kapalıyken sen açana kadar hareketsiz durur. Resimlerle birlikte çalışır."
+
+msgid "Custom emoji in reactions"
+msgstr "Tepkilerde özel emoji"
+
+msgid "The pictures of such reactions; click to add the same one. Without this, a single ✨ with the total count. Works together with reactions."
+msgstr "Bu tür tepkilerin resimleri; aynısını eklemek için tıkla. Kapalıyken toplam sayıyla tek bir ✨ görünür. Tepkilerle birlikte çalışır."
+
+msgid "Preload top chats"
+msgstr "Üstteki sohbetleri önceden yükle"
+
+msgid "The top ten chats open at once, without waiting for the network."
+msgstr "İlk on sohbet ağı beklemeden anında açılır."
+
+msgid "GPU rendering"
+msgstr "GPU ile çizim"
+
+msgid "Smoother scrolling and colour emoji, but the OpenGL driver adds about 75 MB of RAM. Applies after a restart."
+msgstr "Daha akıcı kaydırma ve renkli emoji sağlar, ama OpenGL sürücüsü yaklaşık 75 MB RAM ekler. Yeniden başlatınca uygulanır."
+
+msgid "Turn off all notifications"
+msgstr "Tüm bildirimleri kapat"
+
+msgid "System notifications about new messages are not shown."
+msgstr "Yeni mesajlar için sistem bildirimi gösterilmez."
+
+msgid "Start with the system"
+msgstr "Sistemle birlikte başlat"
+
+msgid "Ababuzubü starts when you sign in to the system and waits in the tray; the window does not open."
+msgstr "Ababuzubü sen oturum açınca başlar ve tepside bekler; pencere açılmaz."
+
+msgid "Light theme"
+msgstr "Açık tema"
+
+msgid "A light look instead of the dark one."
+msgstr "Koyu görünüm yerine açık görünüm."
+
+msgid "Small"
+msgstr "Küçük"
+
+msgid "Large"
+msgstr "Büyük"
+
+msgid "It cannot be recovered: the encrypted Ababuzubü data on this computer will be deleted, and you will have to enter the API keys and sign in again. Your Telegram account and chats are not affected; this sign-in stays in the list of active sessions until you end it from another device."
+msgstr "Kurtarılamaz: Ababuzubü'nün bu bilgisayardaki şifreli verileri silinir, API anahtarlarını girip yeniden giriş yapman gerekir. Telegram hesabın ve sohbetlerin etkilenmez; bu oturum, başka bir cihazdan sonlandırana kadar etkin oturumlar listesinde kalır."
+
+msgid "after {} min"
+msgstr "{} dk sonra"
+
+msgid "after {} h"
+msgstr "{} sa sonra"
+
+msgid "Forgot the passcode?"
+msgstr "Şifreni mi unuttun?"
+
+msgid "Delete Data"
+msgstr "Verileri Sil"
+
+msgid "The codes do not match"
+msgstr "Şifreler uyuşmuyor"
+
+msgid "At least 4 characters are needed"
+msgstr "En az 4 karakter gerekli"
+
+msgid "Encrypting…"
+msgstr "Şifreleniyor…"
+
+msgid "Passcode turned on. The data on disk is encrypted."
+msgstr "Şifre etkinleştirildi. Diskteki veriler şifreli."
+
+msgid "The new codes do not match"
+msgstr "Yeni şifreler uyuşmuyor"
+
+msgid "Changing the code…"
+msgstr "Şifre değiştiriliyor…"
+
+msgid "Passcode changed"
+msgstr "Şifre değiştirildi"
+
+msgid "Decrypting…"
+msgstr "Şifre çözülüyor…"
+
+msgid "Passcode turned off"
+msgstr "Şifre kapatıldı"
+
+msgid "Wrong passcode"
+msgstr "Yanlış şifre"
+
+msgid "Too many wrong attempts. Wait {} s"
+msgstr "Çok fazla yanlış deneme. {} sn bekle"
+
+msgid "The encrypted data is damaged"
+msgstr "Şifreli veriler bozulmuş"
+
+msgid "Save As…"
+msgstr "Farklı Kaydet…"
+
+msgid "Save As"
+msgstr "Farklı Kaydet"
+
+msgid "Could not open the file"
+msgstr "Dosya açılamadı"
+
+msgid "This reaction is not available in this chat."
+msgstr "Bu tepki bu sohbette kullanılamıyor."
+
+msgid "This reaction needs Telegram Premium."
+msgstr "Bu tepki Telegram Premium gerektirir."
+
+msgid "The reaction is already set."
+msgstr "Tepki zaten eklenmiş."
+
+msgid "The reaction was not set: {}"
+msgstr "Tepki eklenemedi: {}"
+
+msgid "Link copied"
+msgstr "Bağlantı kopyalandı"
+
+msgid "Open the link?"
+msgstr "Bağlantı açılsın mı?"
+
+msgid "This link cannot be opened"
+msgstr "Bu bağlantı açılamıyor"
+
+msgid "Could not open the browser"
+msgstr "Tarayıcı açılamadı"
+
+msgid "Turn On All Notifications"
+msgstr "Tüm Bildirimleri Aç"
+
+msgid "Turn Off All Notifications"
+msgstr "Tüm Bildirimleri Kapat"
+
+msgid "{} unread"
+msgstr "{} okunmamış"
+
+msgid "Open Ababuzubü"
+msgstr "Ababuzubü'yü Aç"
+
+msgid "Lock"
+msgstr "Kilitle"
+
+msgid "Set a passcode first"
+msgstr "Önce bir şifre belirle"
+
+msgid "Quit"
+msgstr "Çık"
+
+msgid "Message deleted"
+msgstr "Mesaj silindi"
+
+msgid "All Chats"
+msgstr "Tüm Sohbetler"
+
+msgid "No name"
+msgstr "Adsız"
+
+msgid "No contacts"
+msgstr "Kişi yok"
+
+msgid "Could not play"
+msgstr "Oynatılamadı"
+
+msgid "Country"
+msgstr "Ülke"
+
+msgid "Phone number"
+msgstr "Telefon numarası"
+
+msgid "Search by name or code"
+msgstr "Ad veya kodla ara"
+
+msgid "Paid post"
+msgstr "Ücretli gönderi"
+
+msgid "Story"
+msgstr "Hikâye"
+
+msgid "Giveaway"
+msgstr "Çekiliş"
+
+msgid "Invoice"
+msgstr "Fatura"
+
+msgid "Game"
+msgstr "Oyun"
+
+msgid "Checklist"
+msgstr "Yapılacaklar listesi"
+
+msgid "Unsupported message"
+msgstr "Desteklenmeyen mesaj"
+
+msgid "{} — open it in the Telegram app"
+msgstr "{}: Telegram uygulamasında aç"
+
+msgid "{} — open in Telegram"
+msgstr "{}: Telegram'da aç"
+
+msgid "Copied"
+msgstr "Kopyalandı"
+
+msgid "Copy"
+msgstr "Kopyala"
+
+msgid "Code copied"
+msgstr "Kod kopyalandı"
+
+msgid "This button works only in the Telegram app"
+msgstr "Bu düğme yalnızca Telegram uygulamasında çalışır"
+
+msgid "The code was sent to the Telegram app on your other device ({}): look in the chat with Telegram."
+msgstr "Kod diğer cihazındaki Telegram uygulamasına gönderildi ({}): Telegram ile olan sohbete bak."
+
+msgid "Telegram will call {} and dictate the code."
+msgstr "Telegram {} numarasını arayıp kodu söyleyecek."
+
+msgid "Telegram will call {}: the code is the last digits of the calling number."
+msgstr "Telegram {} numarasını arayacak: kod, arayan numaranın son haneleridir."
+
+msgid "The code was sent to your e-mail {}."
+msgstr "Kod {} e-posta adresine gönderildi."
+
+msgid "Telegram asks to set up a login e-mail first: do it in the official app, then try again."
+msgstr "Telegram önce bir giriş e-postası belirlemeni istiyor: bunu resmî uygulamada yapıp tekrar dene."
+
+msgid "The code was sent to your number on Fragment: {}"
+msgstr "Kod Fragment'taki numarana gönderildi: {}"
+
+msgid "The code was sent by SMS to {}."
+msgstr "Kod SMS ile {} numarasına gönderildi."
+
+msgid "Send the code by SMS"
+msgstr "Kodu SMS ile gönder"
+
+msgid "Call me with the code"
+msgstr "Beni arayıp kodu söyle"
+
+msgid "Get the code by a call"
+msgstr "Kodu aramayla al"
+
+msgid "Send the code via Fragment"
+msgstr "Kodu Fragment üzerinden gönder"
+
+msgid "Send the code another way"
+msgstr "Kodu başka yolla gönder"
+
+msgid "Sign in with a QR code"
+msgstr "QR koduyla giriş yap"
+
+msgid "Sign in with a phone number"
+msgstr "Telefon numarasıyla giriş yap"
+
+msgid "On your phone, open Telegram → Settings → Devices → Link Desktop Device, and point the camera at this code."
+msgstr "Telefonunda Telegram → Ayarlar → Cihazlar → Masaüstü Cihazı Bağla bölümünü aç ve kamerayı bu koda tut."
+
+msgid "Found a bug?"
+msgstr "Hata mı buldun?"
+
+msgid "Pinned Message"
+msgstr "Sabitlenmiş Mesaj"
+
+msgid "Pinned Message #{}"
+msgstr "Sabitlenmiş Mesaj #{}"
+
+msgid "Copy Message Link"
+msgstr "Mesaj Bağlantısını Kopyala"
+
+msgid "No stickers found"
+msgstr "Çıkartma bulunamadı"
+
+msgid "No saved GIFs"
+msgstr "Kayıtlı GIF yok"
+
+msgid "Members"
+msgstr "Üyeler"
+
+msgid "Comments"
+msgstr "Yorumlar"
+
+msgid "Photos"
+msgstr "Fotoğraflar"
+
+msgid "Videos"
+msgstr "Videolar"
+
+msgid "Files"
+msgstr "Dosyalar"
+
+msgid "Links"
+msgstr "Bağlantılar"
+
+msgid "Voice"
+msgstr "Sesli"
+
+msgid "Export chat"
+msgstr "Sohbeti dışa aktar"
+
+msgid "Choose a folder…"
+msgstr "Klasör seç…"
+
+msgid "Fetching messages… ({})"
+msgstr "Mesajlar alınıyor… ({})"
+
+msgid "Downloading media {} / {}…"
+msgstr "Medya indiriliyor {} / {}…"
+
+msgid "Export cancelled"
+msgstr "Dışa aktarma iptal edildi"
+
+msgid "Exported to {}"
+msgstr "Dışa aktarıldı: {}"
+
+msgid "Choose an export format:"
+msgstr "Dışa aktarma biçimini seç:"
+
+msgid "Text only (chat.txt)"
+msgstr "Yalnızca metin (chat.txt)"
+
+msgid "Full (text + media folder)"
+msgstr "Tam (metin + medya klasörü)"
+
+msgid "HTML viewer (index.html + media)"
+msgstr "HTML görüntüleyici (index.html + medya)"
+
+msgid "Fetching new messages…"
+msgstr "Yeni mesajlar alınıyor…"
+
+msgid "No new messages to export"
+msgstr "Dışa aktarılacak yeni mesaj yok"
+
+msgid "Added {} new messages to {}"
+msgstr "{} yeni mesaj eklendi: {}"
+
+msgid "Continue from last export (only new messages)"
+msgstr "Son dışa aktarmadan devam et (yalnızca yeni mesajlar)"
+
+msgid "Menu"
+msgstr "Menü"
+
+msgid "Load stickers"
+msgstr "Çıkartmaları yükle"
+
+msgid "Without this, stickers are not downloaded and show as a text placeholder."
+msgstr "Kapalıyken çıkartmalar indirilmez, yerlerinde yazı görünür."
+
+msgid "Select a chat to start messaging"
+msgstr "Mesajlaşmaya başlamak için bir sohbet seç"
+
+msgid "Compact mode"
+msgstr "Kompakt mod"
+
+msgid "Single-column layout: shows either the chat list or the open chat. Good for small screens and handhelds."
+msgstr "Tek sütunlu düzen: ya sohbet listesi ya da açık sohbet görünür. Küçük ekranlar için uygundur."
+
+msgid "Move left"
+msgstr "Sola taşı"
+
+msgid "Move right"
+msgstr "Sağa taşı"
+
+msgid "Reset order"
+msgstr "Sırayı sıfırla"
+
+msgid "Open poll"
+msgstr "Anketi aç"
+
+msgid "Poll closed"
+msgstr "Anket kapandı"
+
+msgid "Quiz"
+msgstr "Test"
+
+msgid "Multiple choice"
+msgstr "Çoktan seçmeli"
+
+msgid "{} votes"
+msgstr "{} oy"
+
+msgid "No votes yet"
+msgstr "Henüz oy yok"
+
+msgid "Could not load poll"
+msgstr "Anket yüklenemedi"
+
+msgid "Close"
+msgstr "Kapat"
+
+msgid "Hidden chats"
+msgstr "Gizli sohbetler"
+
+msgid "Set a separate passcode to hide selected chats from the chat list and search."
+msgstr "Seçtiğin sohbetleri listeden ve aramadan gizlemek için ayrı bir şifre belirle."
+
+msgid "Second passcode"
+msgstr "İkinci şifre"
+
+msgid "Enable hidden chats"
+msgstr "Gizli sohbetleri etkinleştir"
+
+msgid "Show hidden chats"
+msgstr "Gizli sohbetleri göster"
+
+msgid "Hide chats"
+msgstr "Sohbetleri gizle"
+
+msgid "Hide chat"
+msgstr "Sohbeti gizle"
+
+msgid "Unhide chat"
+msgstr "Sohbeti gizlemeyi bırak"
+
+msgid "Chat hidden"
+msgstr "Sohbet gizlendi"
+
+msgid "Chat restored"
+msgstr "Sohbet geri getirildi"
+
+msgid "Hidden chats enabled"
+msgstr "Gizli sohbetler etkin"
+
+msgid "Hidden chats shown"
+msgstr "Gizli sohbetler gösteriliyor"
+
+msgid "Hidden chats turned off"
+msgstr "Gizli sohbetler kapatıldı"
+
+msgid "Could not set passcode"
+msgstr "Şifre belirlenemedi"
+
+msgid "Send without sound"
+msgstr "Sessiz gönder"
+
+msgid "Schedule message"
+msgstr "Mesajı zamanla"
+
+msgid "Send when online"
+msgstr "Çevrimiçi olunca gönder"
+
+msgid "Sent silently"
+msgstr "Sessizce gönderildi"
+
+msgid "Message scheduled"
+msgstr "Mesaj zamanlandı"
+
+msgid "Will send when online"
+msgstr "Çevrimiçi olunca gönderilecek"
+
+msgid "In 15 min"
+msgstr "15 dk sonra"
+
+msgid "In 1 hour"
+msgstr "1 saat sonra"
+
+msgid "In 3 hours"
+msgstr "3 saat sonra"
+
+msgid "Tomorrow 09:00"
+msgstr "Yarın 09:00"
+
+msgid "HH:MM or YYYY-MM-DD HH:MM"
+msgstr "SS:DD veya YYYY-AA-GG SS:DD"
+
+msgid "Use HH:MM or YYYY-MM-DD HH:MM"
+msgstr "SS:DD veya YYYY-AA-GG SS:DD biçimini kullan"
+
+msgid "Schedule"
+msgstr "Zamanla"
+
+msgid "Show more"
+msgstr "Daha fazla göster"
+
+msgid "Show less"
+msgstr "Daha az göster"
+
+msgid "Telegram Web K theme"
+msgstr "Telegram Web K teması"
+
+msgid "Dark graphite look with purple accent inspired by Telegram Web K."
+msgstr "Telegram Web K'den esinlenen, mor vurgulu koyu grafit görünüm."
+
+msgid "More"
+msgstr "Diğer"
+
+msgid "Recent"
+msgstr "Son kullanılanlar"
+
+msgid "Account {}"
+msgstr "Hesap {}"
+
+msgid "Add account"
+msgstr "Hesap ekle"
+
+msgid "Could not use the microphone: {}"
+msgstr "Mikrofon kullanılamadı: {}"
+
+msgid "The recording is too short"
+msgstr "Kayıt çok kısa"

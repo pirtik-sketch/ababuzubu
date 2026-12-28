@@ -5,8 +5,8 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
-use oxigram_core::actions::{self, ComposerMedia, StickerPackInfo};
-use oxigram_core::tr;
+use ababuzubu_core::actions::{self, ComposerMedia, StickerPackInfo};
+use ababuzubu_core::tr;
 use slint::{Image, Model, ModelRc, SharedString, VecModel};
 
 use crate::{AppWindow, PickerItem, PickerPack, PickerRow, format, menus, messages::Compose, run, tg, ui, with_app};

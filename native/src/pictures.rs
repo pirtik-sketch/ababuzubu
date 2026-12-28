@@ -13,9 +13,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
-use oxigram_core::chats;
-use oxigram_core::store::chats::MessageRow;
-use oxigram_core::tr;
+use ababuzubu_core::chats;
+use ababuzubu_core::store::chats::MessageRow;
+use ababuzubu_core::tr;
 use slint::{ComponentHandle, Image, ModelRc, SharedString, VecModel};
 
 use crate::{App, AppWindow, MediaCell, format, run, tg, ui, with_app};
@@ -256,6 +256,7 @@ impl App {
                     state,
                     badge: badge.into(),
                     play: matches!(kind, "video" | "gif" | "round") && state != ASK,
+                    animated: state == READY && crate::lottie::ready(cell.id),
                     tl: cell.corners[0],
                     tr: cell.corners[1],
                     bl: cell.corners[2],
@@ -267,7 +268,7 @@ impl App {
     }
 
     /// Redraws the bubble that shows message `id`.
-    fn refresh_message(&self, id: i32) {
+    pub(crate) fn refresh_message(&self, id: i32) {
         if let Some(index) = self.messages.iter().position(|m| m.id == id) {
             self.refresh_row(index);
         }
@@ -483,6 +484,7 @@ fn request(id: i32) {
         return;
     };
     let generation = job.generation;
+    let (peer, px_w, px_h) = (job.peer, job.px_w, job.px_h);
     run(
         async move {
             let path = chats::message_image(tg(), job.peer, id).await.ok()?;
@@ -505,6 +507,11 @@ fn request(id: i32) {
                         let evicted = app.thumbs.insert(id, Image::from_rgba8(buffer), bytes);
                         for old in evicted {
                             app.refresh_message(old);
+                        }
+                        let animated = app.settings.autoplay_gifs
+                            && app.messages.iter().any(|m| m.id == id && m.kind == "sticker" && crate::lottie::is_animated(&m.file_name));
+                        if animated && !crate::lottie::ready(id) {
+                            crate::lottie::load(peer, id, generation, px_w, px_h);
                         }
                     }
                     None => {
@@ -641,7 +648,7 @@ fn viewer_box(window: (u32, u32), scale: f32, video: bool) -> (u32, u32) {
     (width, height)
 }
 
-fn is_viewer_item(m: &oxigram_core::store::chats::MessageRow) -> bool {
+fn is_viewer_item(m: &ababuzubu_core::store::chats::MessageRow) -> bool {
     matches!(m.kind.as_str(), "photo" | "video" | "gif" | "round")
 }
 
@@ -928,7 +935,7 @@ fn save() {
         return;
     };
     let ext = file.extension().and_then(|e| e.to_str()).unwrap_or("jpg").to_owned();
-    let target = free_name(&dir, &format!("oxigram_{id}"), &ext);
+    let target = free_name(&dir, &format!("ababuzubu_{id}"), &ext);
     match std::fs::copy(&file, &target) {
         Ok(_) => {
             with_app(|app| {
@@ -947,7 +954,7 @@ fn save() {
 /// `dir/stem.ext`, or `dir/stem (2).ext` and so on when taken.
 /// A picture from the media cache (opened first when the passcode sealed it).
 pub fn open_image(path: impl AsRef<Path>) -> image::ImageResult<image::DynamicImage> {
-    let bytes = oxigram_core::vault::read_media(path.as_ref()).map_err(image::ImageError::IoError)?;
+    let bytes = ababuzubu_core::vault::read_media(path.as_ref()).map_err(image::ImageError::IoError)?;
     image::load_from_memory(&bytes)
 }
 
