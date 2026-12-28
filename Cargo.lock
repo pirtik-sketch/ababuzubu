@@ -19,6 +19,70 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "366ffbaa4442f4684d91e2cd7c5ea7c4ed8add41959a31447066e279e432b618"
 
 [[package]]
+name = "ababuzubu"
+version = "1.0.0"
+dependencies = [
+ "ababuzubu-core",
+ "arboard",
+ "chrono",
+ "cpal",
+ "dirs",
+ "flate2",
+ "gstreamer",
+ "gstreamer-app",
+ "gstreamer-video",
+ "gtk",
+ "image",
+ "libc",
+ "notify-rust",
+ "objc2 0.6.5",
+ "objc2-av-foundation",
+ "objc2-core-foundation",
+ "objc2-core-media",
+ "objc2-core-video",
+ "objc2-foundation 0.3.2",
+ "opus-decoder",
+ "opus-pure",
+ "rfd",
+ "serde",
+ "serde_json",
+ "slint",
+ "slint-build",
+ "symphonia",
+ "sys-locale",
+ "tauri-winres",
+ "tauri-winrt-notification",
+ "tlottie",
+ "tokio",
+ "tray-icon",
+ "windows 0.62.2",
+ "windows-core 0.62.2",
+]
+
+[[package]]
+name = "ababuzubu-core"
+version = "1.0.0"
+dependencies = [
+ "argon2",
+ "futures-util",
+ "grammers-client",
+ "grammers-crypto",
+ "grammers-mtproto",
+ "grammers-session",
+ "qrcode",
+ "ring",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tokio-rustls",
+ "tokio-socks",
+ "tokio-tungstenite",
+ "webpki-roots",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "adler2"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4579,6 +4643,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "opus-pure"
+version = "0.2.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2da4787754eb8715b77c17af519b5de1e1c37d8fdb009c5aac8ae4c14da8fa79"
+
+[[package]]
 name = "orbclient"
 version = "0.3.55"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4639,67 +4709,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "36820e9051aca1014ddc75770aab4d68bc1e9e632f0f5627c4086bc216fb583b"
 dependencies = [
  "ttf-parser",
-]
-
-[[package]]
-name = "ababuzubu-core"
-version = "1.0.0"
-dependencies = [
- "argon2",
- "futures-util",
- "grammers-client",
- "grammers-crypto",
- "grammers-mtproto",
- "grammers-session",
- "qrcode",
- "ring",
- "rusqlite",
- "serde",
- "serde_json",
- "tokio",
- "tokio-rustls",
- "tokio-socks",
- "tokio-tungstenite",
- "webpki-roots",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "ababuzubu"
-version = "1.0.0"
-dependencies = [
- "arboard",
- "chrono",
- "cpal",
- "dirs",
- "gstreamer",
- "gstreamer-app",
- "gstreamer-video",
- "gtk",
- "image",
- "libc",
- "notify-rust",
- "objc2 0.6.5",
- "objc2-av-foundation",
- "objc2-core-foundation",
- "objc2-core-media",
- "objc2-core-video",
- "objc2-foundation 0.3.2",
- "opus-decoder",
- "ababuzubu-core",
- "rfd",
- "serde",
- "serde_json",
- "slint",
- "slint-build",
- "symphonia",
- "sys-locale",
- "tauri-winres",
- "tauri-winrt-notification",
- "tokio",
- "tray-icon",
- "windows 0.62.2",
- "windows-core 0.62.2",
 ]
 
 [[package]]
@@ -6571,6 +6580,11 @@ name = "tinyvec"
 version = "1.13.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
+
+[[package]]
+name = "tlottie"
+version = "1.0.7"
+source = "git+https://github.com/dkaraush/tlottie?rev=b6488610e87b568b58786af51c06d6c81acc57e1#b6488610e87b568b58786af51c06d6c81acc57e1"
 
 [[package]]
 name = "tokio"
