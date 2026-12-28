@@ -184,6 +184,45 @@ impl Settings {
     }
 }
 
+/// On disk while a window drawn by the GPU is opening. Still there at the
+/// next start: the last one failed (a broken OpenGL driver).
+const GPU_MARK: &str = "gpu-starting";
+
+/// Whether to draw with the GPU this time. After a failed start the setting
+/// is turned off, so the window opens with the software renderer.
+pub fn gpu_begin() -> bool {
+    DIR.get().map_or_else(|| Settings::load().gpu_render, |dir| gpu_begin_in(dir))
+}
+
+fn gpu_begin_in(dir: &Path) -> bool {
+    let mut settings = Settings::load_from(dir);
+    if !settings.gpu_render {
+        return false;
+    }
+    let mark = dir.join(GPU_MARK);
+    if mark.exists() {
+        settings.gpu_render = false;
+        settings.save_to(dir);
+        let _ = std::fs::remove_file(mark);
+        return false;
+    }
+    let _ = std::fs::create_dir_all(dir);
+    let _ = std::fs::write(mark, b"");
+    true
+}
+
+/// Whether the window that just failed was drawn by the GPU.
+pub fn gpu_failed() -> bool {
+    DIR.get().is_some_and(|dir| dir.join(GPU_MARK).exists())
+}
+
+/// The window works: the next start may use the GPU again.
+pub fn gpu_worked() {
+    if let Some(dir) = DIR.get() {
+        let _ = std::fs::remove_file(dir.join(GPU_MARK));
+    }
+}
+
 /// The settings page an option is on.
 fn group(key: &str) -> &'static str {
     match key {
@@ -444,6 +483,18 @@ mod tests {
         s.custom_emoji = true;
         s.save_to(&dir);
         assert_eq!(Settings::load_from(&dir), s);
+    }
+
+    #[test]
+    fn a_failed_gpu_start_falls_back_to_software() {
+        let dir = temp("gpu-mark");
+        assert!(gpu_begin_in(&dir));
+        // Never confirmed: the next start gives the GPU up for good.
+        assert!(!gpu_begin_in(&dir));
+        assert!(!Settings::load_from(&dir).gpu_render);
+        assert!(!dir.join(GPU_MARK).exists());
+        assert!(!gpu_begin_in(&dir));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

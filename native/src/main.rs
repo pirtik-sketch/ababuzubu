@@ -263,7 +263,7 @@ fn select_renderer() {
             .select()
     };
     #[cfg(feature = "gpu")]
-    if settings::Settings::load().gpu_render && select("femtovg").is_ok() {
+    if settings::gpu_begin() && select("femtovg").is_ok() {
         return;
     }
     let _ = select("software");
@@ -314,7 +314,7 @@ fn main() {
     let _ = RUNTIME.set(runtime);
 
     select_renderer();
-    let ui = AppWindow::new().expect("window");
+    let ui = AppWindow::new().unwrap_or_else(|err| window_failed(&err));
     // The language: the saved choice, or the system's.
     i18n::install();
     i18n::set_language(&settings::Settings::load().language);
@@ -535,7 +535,8 @@ fn main() {
     login_step(async { tg().state().await });
     // Shown before the tray hooks the window's events; the loop outlives the
     // window so the app can sit in the tray.
-    ui.show().expect("window");
+    ui.show().unwrap_or_else(|err| window_failed(&err));
+    slint::Timer::single_shot(Duration::from_secs(2), settings::gpu_worked);
     let _tray_timer = tray::init(&ui);
     single::listen(&ui);
     autostart::sync(with_app(|app| app.settings.autostart).unwrap_or(false));
@@ -547,7 +548,23 @@ fn main() {
             ui.window().set_minimized(true);
         }
     }
-    slint::run_event_loop_until_quit().expect("event loop");
+    if let Err(err) = slint::run_event_loop_until_quit() {
+        window_failed(&err);
+    }
+    settings::gpu_worked();
+}
+
+/// The window could not open. With the GPU the cause is usually its driver:
+/// one more start, which then draws in software (see `settings::gpu_begin`).
+fn window_failed(err: &slint::PlatformError) -> ! {
+    eprintln!("window: {err}");
+    if settings::gpu_failed()
+        && let Ok(exe) = std::env::current_exe()
+    {
+        single::release();
+        let _ = std::process::Command::new(exe).spawn();
+    }
+    std::process::exit(1)
 }
 
 /// After the language changed: rebuilds what Rust wrote into the window.

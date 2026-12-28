@@ -40,6 +40,8 @@ jobs:
           cargo test -p ababuzubu layout_shot -- --ignored --test-threads=1 || echo "::warning::no screenshots"
       - name: Build
         run: cargo build --release -p ababuzubu
+      - name: New dependency versions
+        run: git --no-pager diff -U2 Cargo.lock
       - name: Collect
         shell: bash
         run: |

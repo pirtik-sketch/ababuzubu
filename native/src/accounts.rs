@@ -237,6 +237,7 @@ fn restart() {
     let exe = std::env::var_os("APPIMAGE").map(PathBuf::from).or_else(|| std::env::current_exe().ok());
     let Some(exe) = exe else { return };
     crate::single::release();
+    crate::settings::gpu_worked();
     // If the start fails, the choice is saved and applies at the next one.
     let _ = std::process::Command::new(exe).spawn();
     let _ = slint::quit_event_loop();
