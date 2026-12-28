@@ -7022,12 +7022,14 @@ export component AppWindow inherits Window {
     }
 
     // Drag handle between the chat sidebar and the chat pane (resizes down to 76px avatar rail).
-    if root.stage == "ready" && !root.compact-mode: Rectangle {
+    if root.stage == "ready" && !root.compact-mode
+        && !root.menu-open && !root.send-open && !root.viewer-open && !root.proxy-open
+        && !root.schedule-open && !root.poll-open && !root.export-open && !root.confirm-open
+        && !root.forward-open && !root.contacts-open && !root.settings-open && !root.drawer-open: Rectangle {
         x: (Theme.webk ? 14px : 0px) + root.left-w - (Theme.webk ? 0px : 3px);
         y: Theme.webk ? 20px : 0px;
         width: Theme.webk ? 14px : 7px;
         height: parent.height - (Theme.webk ? 40px : 0px);
-        z: 10;
         Rectangle {
             x: (parent.width - self.width) / 2;
             y: (parent.height - self.height) / 2;
