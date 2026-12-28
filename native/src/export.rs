@@ -137,17 +137,31 @@ fn start(mode: String) {
             };
 
             // 1. Fetch history (newest first) directly without SQLite churn,
-            // stopping at `since_id` for incremental exports.
+            // stopping at `since_id` for incremental exports. Automatically
+            // waits out Telegram FLOOD_WAIT pauses.
             set_status(tr!("Fetching messages… ({})", 0));
-            let mut all = chats::export_history(
+            let fetch_res = chats::export_history(
                 tg(),
                 peer,
                 is_append.then_some(since_id),
                 &cancel_task,
                 |n| set_status(tr!("Fetching messages… ({})", n)),
+                |wait_s, n| set_status(tr!("Waiting for Telegram ({}s)… ({})", wait_s, n)),
             )
-            .await?;
+            .await;
+            let mut all = match fetch_res {
+                Ok(rows) => rows,
+                Err(err) => {
+                    if !is_append {
+                        let _ = std::fs::remove_dir(&dir);
+                    }
+                    return Err(err);
+                }
+            };
             if cancel_task.load(Ordering::Relaxed) {
+                if !is_append {
+                    let _ = std::fs::remove_dir(&dir);
+                }
                 return Ok(ExportDone::Cancelled);
             }
             all.reverse();

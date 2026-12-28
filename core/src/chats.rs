@@ -137,35 +137,72 @@ pub async fn history(
 }
 
 /// Streams a chat's history from newest to oldest without touching SQLite
-/// (much faster for large exports). Stops when `stop_at_id` is reached
-/// (inclusive), when `cancel` is set, or at the start of the chat.
+/// (much faster for large exports). Gently paces requests and automatically
+/// waits out Telegram `FLOOD_WAIT` pauses (resuming from the last fetched ID).
+/// Stops when `stop_at_id` is reached (inclusive), when `cancel` is set,
+/// or at the start of the chat.
 pub async fn export_history(
     tg: &Telegram,
     peer_id: i64,
     stop_at_id: Option<i32>,
     cancel: &std::sync::atomic::AtomicBool,
     mut on_progress: impl FnMut(usize) + Send,
+    mut on_wait: impl FnMut(u32, usize) + Send,
 ) -> Result<Vec<MessageRow>, UiError> {
     let handles = tg.handles().await?;
     let peer = resolve_peer(&handles, peer_id).await?;
-    let mut iter = handles.client.iter_messages(peer);
-    let mut rows = Vec::new();
+    let mut rows: Vec<MessageRow> = Vec::new();
+    let mut offset_id: i32 = 0;
     let timeout_dur = std::time::Duration::from_secs(30);
-    while let Some(message) = tokio::time::timeout(timeout_dur, iter.next())
-        .await
-        .map_err(|_| UiError::new("TIMEOUT", "timed out fetching messages"))??
-    {
-        if cancel.load(std::sync::atomic::Ordering::Relaxed) {
-            break;
-        }
-        if let Some(stop) = stop_at_id
-            && message.id() <= stop
-        {
-            break;
-        }
-        rows.push(message_row(&message, peer_id));
-        if rows.len() % 50 == 0 {
-            on_progress(rows.len());
+
+    'resume: loop {
+        let mut iter = handles.client.iter_messages(peer).offset_id(offset_id);
+        loop {
+            let next = match tokio::time::timeout(timeout_dur, iter.next()).await {
+                Ok(res) => res,
+                Err(_) => return Err(UiError::new("TIMEOUT", "timed out fetching messages")),
+            };
+            let message = match next {
+                Ok(Some(msg)) => msg,
+                Ok(None) => break 'resume,
+                Err(err) => {
+                    let ui_err = UiError::from(err);
+                    if let Some(wait_s) = ui_err.wait_seconds
+                        && wait_s <= 300
+                    {
+                        // Wait out Telegram FLOOD_WAIT in 1s steps so Cancel stays responsive,
+                        // then resume from the last fetched message ID.
+                        let wait_s = wait_s.max(1);
+                        for left in (1..=wait_s).rev() {
+                            if cancel.load(std::sync::atomic::Ordering::Relaxed) {
+                                break 'resume;
+                            }
+                            on_wait(left, rows.len());
+                            tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+                        }
+                        continue 'resume;
+                    }
+                    return Err(ui_err);
+                }
+            };
+            if cancel.load(std::sync::atomic::Ordering::Relaxed) {
+                break 'resume;
+            }
+            let id = message.id();
+            if let Some(stop) = stop_at_id
+                && id <= stop
+            {
+                break 'resume;
+            }
+            offset_id = id;
+            rows.push(message_row(&message, peer_id));
+            if rows.len() % 50 == 0 {
+                on_progress(rows.len());
+            }
+            // Gentle pacing after each ~100-message batch to avoid triggering FLOOD_WAIT.
+            if rows.len() % 100 == 0 {
+                tokio::time::sleep(std::time::Duration::from_millis(180)).await;
+            }
         }
     }
     on_progress(rows.len());
