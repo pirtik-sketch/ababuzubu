@@ -205,6 +205,22 @@ pub(crate) fn message_action(id: i32, name: SharedString) {
             let ids = with_app(|app| app.with_albums(&[id])).unwrap_or_default();
             open_forward(ids);
         }
+        "translate" => translate(row.peer_id, id),
+        "save-self" => {
+            if row.noforwards {
+                crate::menus::toast(tr!("Forwarding is forbidden in this chat"));
+                return;
+            }
+            let peer = row.peer_id;
+            let (me, ids) = with_app(|app| (app.me_id, app.with_albums(&[id]))).unwrap_or_default();
+            run(
+                async move { actions::forward(tg(), peer, &ids, me).await },
+                |done| match done {
+                    Ok(_) => crate::menus::toast(tr!("Saved to Saved Messages")),
+                    Err(err) => crate::menus::toast(format::error(&err)),
+                },
+            );
+        }
         "delete" => {
             let ids = with_app(|app| app.with_albums(&[row.id])).unwrap_or_default();
             ask_delete(ids, false);
@@ -277,6 +293,35 @@ fn cancel_compose() {
 }
 
 /// Opens the forward picker for these messages.
+/// Shows the message in the language of the interface.
+fn translate(peer: i64, id: i32) {
+    thread_local! {
+        static LATEST: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+    }
+    let Some(window) = ui() else { return };
+    window.set_translate_text(tr!("Translating…").into());
+    window.set_translate_open(true);
+    let request = LATEST.get() + 1;
+    LATEST.set(request);
+    let to = crate::i18n::current();
+    run(
+        async move { actions::translate(tg(), peer, id, to).await },
+        move |done| {
+            // Another message was chosen meanwhile.
+            if LATEST.get() != request {
+                return;
+            }
+            if let Some(ui) = ui() {
+                ui.set_translate_text(match done {
+                    Ok(text) if !text.trim().is_empty() => text.into(),
+                    Ok(_) => tr!("Nothing to translate").into(),
+                    Err(err) => format::error(&err).into(),
+                });
+            }
+        },
+    );
+}
+
 pub(crate) fn open_forward(ids: Vec<i32>) {
     with_app(|app| {
         app.forward_ids = ids;

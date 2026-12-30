@@ -17,6 +17,7 @@ mod bot_menu;
 mod contacts;
 mod context_menu;
 mod drafts;
+mod compose_format;
 mod export;
 mod files;
 mod folders;
@@ -37,6 +38,7 @@ mod replies;
 mod notify;
 mod passcode;
 mod phone;
+mod palette;
 mod profile;
 mod proxy;
 mod reactions;
@@ -46,6 +48,7 @@ mod sending;
 mod settings;
 mod signin;
 mod single;
+mod stretch;
 mod syntax;
 mod tray;
 mod typing;
@@ -420,6 +423,8 @@ fn main() {
     menus::wire(&ui);
     settings::wire(&ui);
     voice::wire(&ui);
+    palette::wire(&ui);
+    compose_format::wire(&ui);
     lottie::wire(&ui);
     passcode::wire(&ui);
     accounts::wire(&ui);
@@ -1495,7 +1500,7 @@ fn open_chat_internal(peer: i64, target: Option<i32>, record_history: bool) {
                                 Ok(mut rows) => {
                                     app.history_done = rows.len() < HISTORY_PAGE;
                                     rows.reverse();
-                                    app.set_messages_at(rows, jump_after);
+                                    app.update_messages(rows, jump_after);
                                 }
                                 Err(err) => app.chat_error(&err),
                             }
@@ -2077,6 +2082,62 @@ impl App {
         }
     }
 
+    /// The page fresh from Telegram over the cached one on screen. Usually
+    /// they are the same: only rows that differ are touched, so the chat does
+    /// not draw twice and pictures do not blink.
+    fn update_messages(&mut self, rows: Vec<MessageRow>, jump_after: Option<i32>) {
+        let old_ids: Vec<i64> = self.messages.iter().map(|m| i64::from(m.id)).collect();
+        let ids: Vec<i64> = rows.iter().map(|m| i64::from(m.id)).collect();
+        let steps = (!old_ids.is_empty() && self.message_model.row_count() == old_ids.len())
+            .then(|| list_sync::plan(&old_ids, &ids))
+            .flatten();
+        let Some(steps) = steps else {
+            self.set_messages_at(rows, jump_after);
+            return;
+        };
+        let stick = self.ui.upgrade().is_some_and(|ui| ui.get_stick_bottom());
+        let old = std::mem::replace(&mut self.messages, rows);
+        for step in &steps {
+            match *step {
+                list_sync::Step::Remove(index) => {
+                    self.message_model.remove(index);
+                }
+                list_sync::Step::Insert(index) => self.message_model.insert(index, self.item(index)),
+            }
+        }
+        let before: HashMap<i32, &MessageRow> = old.iter().map(|m| (m.id, m)).collect();
+        let mut changed = false;
+        let mut photos = Vec::new();
+        for index in 0..self.messages.len() {
+            let m = &self.messages[index];
+            let known = before.get(&m.id).copied();
+            // A row that came or went changes how its neighbours are joined.
+            if steps.is_empty() && known == Some(m) {
+                continue;
+            }
+            changed = true;
+            // Rows ask for the sender's photo when created, and the cache
+            // does not know it: ask for those the fresh page brought.
+            if known.is_some_and(|k| k.sender_photo.is_none()) && m.sender_photo.is_some() {
+                photos.push(m.id);
+            }
+            self.refresh_row(index);
+        }
+        if !photos.is_empty() {
+            slint::Timer::single_shot(Duration::ZERO, move || photos.into_iter().for_each(request_sender_avatar));
+        }
+        if let Some(ui) = self.ui.upgrade().filter(|_| changed) {
+            if let Some(after) = jump_after
+                && let Some(index) = self.messages.iter().position(|m| m.id > after)
+            {
+                let head = self.album(index).start;
+                ui.invoke_jump_to(head as i32, self.messages[head].id);
+            } else if stick {
+                ui.invoke_scroll_to_bottom();
+            }
+        }
+    }
+
     /// Older messages, newest first, go above what is shown.
     fn prepend(&mut self, rows: Vec<MessageRow>) {
         let known: HashSet<i32> = self.messages.iter().map(|m| m.id).collect();
@@ -2148,10 +2209,32 @@ impl App {
         }
     }
 
+    /// Redraws one row of the chat list; the order and counts stay.
+    fn refresh_dialog_row(&self, peer: i64) {
+        let Some(index) = self.shown.iter().position(|p| *p == peer) else { return };
+        let Some(item) = self.dialog(peer).map(|d| self.dialog_item(d)) else { return };
+        if self.dialog_model.row_data(index).is_some_and(|old| old != item) {
+            self.dialog_model.set_row_data(index, item);
+        }
+    }
+
     fn apply_events(&mut self, events: Vec<UiEvent>) {
         let mut read_now = None;
         let mut reconnected = false;
+        // Most events ("typing…", online, uploads) touch one row or none:
+        // only those that move chats or change counts rebuild the list.
+        let mut whole_list = false;
+        let mut rows: HashSet<i64> = HashSet::new();
         for event in events {
+            match &event {
+                UiEvent::Typing { peer_id, .. }
+                | UiEvent::Presence { peer_id, .. }
+                | UiEvent::ReadOutbox { peer_id, .. } => {
+                    rows.insert(*peer_id);
+                }
+                UiEvent::Upload { .. } | UiEvent::Reactions { .. } | UiEvent::Deleted { .. } | UiEvent::Connection { .. } => {}
+                _ => whole_list = true,
+            }
             match event {
                 UiEvent::Typing { peer_id, user_id, action } => {
                     if user_id != self.me_id {
@@ -2237,13 +2320,15 @@ impl App {
                     }
                 }
                 UiEvent::ReadOutbox { peer_id, max_id } => {
+                    let mut already = 0;
                     if let Some(dialog) = self.dialogs.iter_mut().find(|d| d.id == peer_id) {
+                        already = dialog.read_outbox;
                         dialog.read_outbox = dialog.read_outbox.max(max_id);
                     }
                     if self.chat == Some(peer_id) {
                         for index in 0..self.messages.len() {
                             let m = &self.messages[index];
-                            if m.outgoing && m.id <= max_id {
+                            if m.outgoing && m.id > already && m.id <= max_id {
                                 self.refresh_row(index);
                             }
                         }
@@ -2291,8 +2376,14 @@ impl App {
                 _ => {}
             }
         }
-        self.sort_dialogs();
-        self.refresh_dialogs();
+        if whole_list {
+            self.sort_dialogs();
+            self.refresh_dialogs();
+        } else {
+            for peer in rows {
+                self.refresh_dialog_row(peer);
+            }
+        }
         if let Some(peer) = read_now {
             mark_read(peer);
         }

@@ -17,6 +17,20 @@ Telegram ile bağlantılı değildir.
 - GPU ile çizim varsayılan olarak açık (Ayarlar > Genel'den kapatılabilir)
 - Sohbet listesinde yalnızca değişen satırlar yenilenir
 - Güncelleyici ve Windows dışındaki paketleme kaldırıldı
+- Komut paleti (Ctrl+P), mesaj çevirisi, sesli mesajda 1x / 1.5x / 2x hız, saf siyah tema ve
+  vurgu renkleri, kişi engelleme, tüm sohbetleri okundu işaretleme
+
+## Kısayollar
+
+| Kısayol | İş |
+| --- | --- |
+| Ctrl+P | Komut paleti: sohbet veya komut ara |
+| Ctrl+K / Ctrl+F | Sohbet listesinde / açık sohbette ara |
+| Ctrl+Tab, Alt+↑↓ | Sohbetler arasında geç |
+| Ctrl+B / I / E | Kalın / italik / kod |
+| Ctrl+Shift+X / P | Üstü çizili / gizli metin |
+| Ctrl+Shift+M | Açık sohbeti sessize al |
+| Ctrl+L | Kilitle |
 
 Henüz yok: aramalar, gizli sohbetler, hikâyeler, MTProto proxy.
 

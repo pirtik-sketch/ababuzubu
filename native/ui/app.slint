@@ -236,6 +236,13 @@ export struct PickerRow {
     items: [PickerItem],
 }
 
+export struct PaletteItem {
+    title: string,
+    command: bool,
+    initial: string,
+    color: color,
+}
+
 export struct PickerPack {
     id: string,
     title: string,
@@ -354,6 +361,10 @@ export global Player {
     in property <float> volume: 1;
     // 0 off, 1 all, 2 one
     in property <int> repeat: 0;
+    // A voice message, and how fast it plays
+    in property <bool> voice;
+    in property <float> speed: 1;
+    callback cycle-speed();
     callback toggle(int);
     callback seek(int, float);
     callback prev();
@@ -377,32 +388,45 @@ export global Stickers {
 export global Theme {
     in-out property <bool> light: false;
     in-out property <bool> webk: true;
+    // Pure black surfaces (dark looks only)
+    in-out property <bool> amoled: false;
+    property <bool> black: root.amoled && !root.light;
+    // 0: the look's own accent; otherwise one of `accents`
+    in-out property <int> accent-index: 0;
+    out property <[color]> accents: [#3390ec, #22a06b, #e5534b, #e07b39, #d6458f, #8e5bd8, #0ea5b7, #b8860b];
+    out property <int> accent-count: root.accents.length;
+    callback pick-accent(int);
+    property <bool> own: root.accent-index > 0;
+    property <color> chosen: root.accents[max(0, root.accent-index - 1)];
+    // Accent-coloured text, and the tint behind a chosen item
+    out property <color> accent-soft: root.own ? root.chosen.brighter(25%) : root.webk ? #a996ff : root.accent;
+    out property <color> accent-faint: root.own ? root.chosen.with-alpha(0.18) : #8774e12e;
     // "Размер текста": 0.82 small, 0.9 normal, 1.05 large (Ctrl+wheel 0.6..=1.6)
     in-out property <float> scale: 0.9;
-    out property <color> bg: root.light ? #ffffff : root.webk ? #0f0f0f : #0e1621;
-    out property <color> raised: root.light ? #ffffff : root.webk ? #212121 : #17212b;
-    out property <color> input: root.light ? #f1f3f5 : root.webk ? #2c2c2c : #242f3d;
-    out property <color> hover: root.light ? #f1f3f5 : root.webk ? #2b2b2b : #202b36;
-    out property <color> active: root.light ? #3e88f7 : root.webk ? #8774e1 : #2b5278;
+    out property <color> bg: root.light ? #ffffff : root.black ? #000000 : root.webk ? #0f0f0f : #0e1621;
+    out property <color> raised: root.light ? #ffffff : root.black ? #0b0b0b : root.webk ? #212121 : #17212b;
+    out property <color> input: root.light ? #f1f3f5 : root.black ? #1a1a1a : root.webk ? #2c2c2c : #242f3d;
+    out property <color> hover: root.light ? #f1f3f5 : root.black ? #1c1c1c : root.webk ? #2b2b2b : #202b36;
+    out property <color> active: root.own ? root.chosen.darker(10%) : root.light ? #3e88f7 : root.webk ? #8774e1 : #2b5278;
     // Text on the selected chat
-    out property <color> active-text: root.light ? #ffffff : #f5f5f5;
-    out property <color> border: root.light ? #e3e6ea : root.webk ? #141414 : #0f1923;
+    out property <color> active-text: root.own || root.light ? #ffffff : #f5f5f5;
+    out property <color> border: root.light ? #e3e6ea : root.black ? #1c1c1c : root.webk ? #141414 : #0f1923;
     out property <color> text: root.light ? #0f1419 : #f5f5f5;
     // Text on an outgoing bubble (blue/purple)
     out property <color> text-out: root.light ? #ffffff : #f5f5f5;
     out property <color> dim: root.light ? #707a85 : root.webk ? #aaaaaa : #7f91a4;
-    out property <color> accent: root.light ? #3390ec : root.webk ? #8774e1 : #5ea5e8;
-    out property <color> accent-text: root.light ? #ffffff : root.webk ? #ffffff : #06121f;
+    out property <color> accent: root.own ? root.chosen : root.light ? #3390ec : root.webk ? #8774e1 : #5ea5e8;
+    out property <color> accent-text: root.own || root.light ? #ffffff : root.webk ? #ffffff : #06121f;
     out property <color> danger: root.light ? #e53935 : root.webk ? #ff595a : #ff6b6b;
-    out property <color> bubble-in: root.light ? #ffffff : root.webk ? #212121 : #182533;
-    out property <color> bubble-out: root.light ? #3d8ee6 : root.webk ? #766ac8 : #2b5278;
+    out property <color> bubble-in: root.light ? #ffffff : root.black ? #161616 : root.webk ? #212121 : #182533;
+    out property <color> bubble-out: root.own ? root.chosen.darker(25%) : root.light ? #3d8ee6 : root.webk ? #766ac8 : #2b5278;
     out property <color> pill: root.light ? #3c5a7852 : root.webk ? #3d2859cc : #0e1621b8;
-    out property <color> read-tick: root.light ? #ffffff : root.webk ? #ffffff : #6ec6ff;
+    out property <color> read-tick: root.own || root.light ? #ffffff : root.webk ? #ffffff : #6ec6ff;
     // Menus and toasts
-    out property <color> menu: root.light ? #ffffff : root.webk ? #212121 : #1f2c3a;
+    out property <color> menu: root.light ? #ffffff : root.black ? #121212 : root.webk ? #212121 : #1f2c3a;
     // The chat background: a vertical gradient under the doodle pattern
-    out property <color> chat-top: root.light ? #cfe3f5 : root.webk ? #0f0b17 : #0e1621;
-    out property <color> chat-bottom: root.light ? #d7ead9 : root.webk ? #0d0a14 : #0b121a;
+    out property <color> chat-top: root.light ? #cfe3f5 : root.black ? #000000 : root.webk ? #0f0b17 : #0e1621;
+    out property <color> chat-bottom: root.light ? #d7ead9 : root.black ? #000000 : root.webk ? #0d0a14 : #0b121a;
     // The pattern is drawn in white; light tints it dark blue, webk tints it subtle purple.
     out property <color> pattern-tint: root.light ? #305070 : root.webk ? #d0aaff : transparent;
     out property <length> column: 820px * root.scale;
@@ -3652,6 +3676,59 @@ component SettingsPanel inherits Rectangle {
             }
 
             if root.page == "general": SettingsCard {
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 10px;
+                    Text {
+                        text: @tr("Accent colour");
+                        color: Theme.text;
+                        font-size: 15px;
+                    }
+
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: 7px;
+                        // The look's own colour, then the others.
+                        Rectangle {
+                            width: 26px;
+                            height: 26px;
+                            border-radius: 13px;
+                            background: Theme.input;
+                            border-width: 2px;
+                            border-color: Theme.accent-index == 0 ? Theme.text : Theme.dim;
+                            Text {
+                                text: "A";
+                                color: Theme.text;
+                                font-size: 12px;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    Theme.pick-accent(0);
+                                }
+                            }
+                        }
+
+                        for tone[index] in Theme.accents: Rectangle {
+                            width: 26px;
+                            height: 26px;
+                            border-radius: 13px;
+                            background: tone;
+                            border-width: Theme.accent-index == index + 1 ? 2px : 0px;
+                            border-color: Theme.text;
+                            TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    Theme.pick-accent(index + 1);
+                                }
+                            }
+                        }
+                    }
+                }
+
                 SettingsRow {
                     label: @tr("Language");
                     value: root.language-label;
@@ -3673,7 +3750,7 @@ component SettingsPanel inherits Rectangle {
                         height: 36px;
                         border-radius: 10px;
                         background: lang.code == root.language-code
-                            ? (Theme.webk ? #8774e12e : Theme.input)
+                            ? (Theme.webk ? Theme.accent-faint : Theme.input)
                             : lang-touch.has-hover ? Theme.hover : transparent;
                         lang-touch := TouchArea {
                             mouse-cursor: pointer;
@@ -3688,7 +3765,7 @@ component SettingsPanel inherits Rectangle {
                             spacing: 8px;
                             Text {
                                 text: lang.name;
-                                color: lang.code == root.language-code ? (Theme.webk ? #a996ff : Theme.accent) : Theme.text;
+                                color: lang.code == root.language-code ? Theme.accent-soft : Theme.text;
                                 font-size: 14px;
                                 font-weight: lang.code == root.language-code ? 600 : 400;
                                 vertical-alignment: center;
@@ -3705,7 +3782,7 @@ component SettingsPanel inherits Rectangle {
                                     viewbox-width: 24;
                                     viewbox-height: 24;
                                     commands: "M5 12l5 5L20 7";
-                                    stroke: Theme.webk ? #a996ff : Theme.accent;
+                                    stroke: Theme.accent-soft;
                                     stroke-width: 2.2px;
                                     stroke-line-cap: round;
                                     stroke-line-join: round;
@@ -3936,6 +4013,21 @@ export component AppWindow inherits Window {
     callback toggle-archive();
     // A row became visible and wants its photo.
     callback want-avatar(int);
+    // Ctrl+P: chats and commands by a few letters
+    in-out property <bool> palette-open;
+    in property <[PaletteItem]> palette-items;
+    in-out property <int> palette-index;
+    callback palette-show();
+    callback palette-query(string);
+    callback palette-pick(int);
+    // The translation of a message
+    in-out property <bool> translate-open;
+    in property <string> translate-text;
+    // Ctrl+B and friends: the mark, the selection (byte offsets)
+    callback format-text(string, int, int);
+    function format(mark: string) {
+        root.format-text(mark, composer.anchor-position-byte-offset, composer.cursor-position-byte-offset);
+    }
     // Voice message being recorded
     in property <bool> voice-recording;
     in property <string> voice-time;
@@ -4492,6 +4584,59 @@ export component AppWindow inherits Window {
         height: root.height;
         capture-key-pressed(event) => {
             // Space pauses a video in the viewer; Left/Right switches media.
+            if (root.palette-open) {
+                if (event.text == Key.DownArrow) {
+                    root.palette-index = min(root.palette-items.length - 1, root.palette-index + 1);
+                    return accept;
+                }
+                if (event.text == Key.UpArrow) {
+                    root.palette-index = max(0, root.palette-index - 1);
+                    return accept;
+                }
+                if (event.text == Key.Return) {
+                    root.palette-pick(root.palette-index);
+                    return accept;
+                }
+                if (event.text == Key.Escape) {
+                    root.palette-open = false;
+                    root.focus-keys();
+                    return accept;
+                }
+                return reject;
+            }
+            if (root.translate-open && event.text == Key.Escape) {
+                root.translate-open = false;
+                return accept;
+            }
+            // Ctrl+P: the command palette ("з" in the Russian layout).
+            if ((event.text == "p" || event.text == "P" || event.text == "з" || event.text == "З" || event.text == "\u{10}") && (event.modifiers.control || event.modifiers.meta) && !event.modifiers.alt && !event.modifiers.shift && root.stage == "ready" && !root.viewer-open && !root.confirm-open) {
+                root.palette-show();
+                return accept;
+            }
+            // Formatting in the message field, as in Telegram Desktop.
+            if ((event.modifiers.control || event.modifiers.meta) && !event.modifiers.alt && composer.has-focus) {
+                if (!event.modifiers.shift && (event.text == "b" || event.text == "B" || event.text == "\u{2}")) {
+                    root.format("**");
+                    return accept;
+                }
+                // "ı" and "İ" share the key on a Turkish keyboard.
+                if (!event.modifiers.shift && (event.text == "i" || event.text == "I" || event.text == "ı" || event.text == "İ")) {
+                    root.format("__");
+                    return accept;
+                }
+                if (!event.modifiers.shift && (event.text == "e" || event.text == "E" || event.text == "\u{5}")) {
+                    root.format("`");
+                    return accept;
+                }
+                if (event.modifiers.shift && (event.text == "x" || event.text == "X" || event.text == "\u{18}")) {
+                    root.format("~~");
+                    return accept;
+                }
+                if (event.modifiers.shift && (event.text == "p" || event.text == "P" || event.text == "\u{10}")) {
+                    root.format("||");
+                    return accept;
+                }
+            }
             if (event.text == " " && root.viewer-open && root.viewer-video) {
                 root.viewer-toggle-play();
                 return accept;
@@ -4533,7 +4678,7 @@ export component AppWindow inherits Window {
                 return accept;
             }
             // Alt+Up / Alt+Down: previous / next chat.
-            if (event.modifiers.alt && !event.modifiers.control && !event.modifiers.meta && root.stage == "ready" && !root.viewer-open && !root.settings-open && !root.contacts-open && !root.forward-open && !root.send-open && !root.export-open && !root.topics-open && !root.members-open && !root.poll-open && !root.schedule-open && !root.proxy-open && !root.confirm-open) {
+            if (event.modifiers.alt && !event.modifiers.control && !event.modifiers.meta && root.stage == "ready" && !root.viewer-open && !root.settings-open && !root.contacts-open && !root.forward-open && !root.send-open && !root.export-open && !root.topics-open && !root.members-open && !root.translate-open && !root.poll-open && !root.schedule-open && !root.proxy-open && !root.confirm-open) {
                 if (event.text == Key.DownArrow) {
                     root.next-chat(true);
                     return accept;
@@ -4559,7 +4704,7 @@ export component AppWindow inherits Window {
                 return accept;
             }
             // Typing in an open chat focuses the composer without clicking it first.
-            if (root.stage == "ready" && root.chat-open && root.chat-can-post && !root.select-mode && root.selecting-id < 0 && !root.viewer-open && !root.menu-open && !root.send-open && !root.proxy-open && !root.schedule-open && !root.poll-open && !root.export-open && !root.topics-open && !root.members-open && !root.confirm-open && !root.forward-open && !root.contacts-open && !root.settings-open && !root.drawer-open && !root.search-open && !root.info-open && !composer.has-focus && !root.list-search-focused && !event.modifiers.control && !event.modifiers.meta && !event.modifiers.alt && root.type-to-composer(event.text)) {
+            if (root.stage == "ready" && root.chat-open && root.chat-can-post && !root.select-mode && root.selecting-id < 0 && !root.viewer-open && !root.menu-open && !root.send-open && !root.proxy-open && !root.schedule-open && !root.poll-open && !root.export-open && !root.topics-open && !root.members-open && !root.translate-open && !root.confirm-open && !root.forward-open && !root.contacts-open && !root.settings-open && !root.drawer-open && !root.search-open && !root.info-open && !composer.has-focus && !root.list-search-focused && !event.modifiers.control && !event.modifiers.meta && !event.modifiers.alt && root.type-to-composer(event.text)) {
                 return accept;
             }
             if (event.text != Key.Escape) {
@@ -5273,6 +5418,29 @@ export component AppWindow inherits Window {
                             font-size: 12px * Theme.scale;
                             vertical-alignment: center;
                         }
+                        if Player.voice: VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: 40px;
+                                height: 24px;
+                                border-radius: 12px;
+                                background: speed-touch.has-hover ? Theme.hover : Theme.input;
+                                speed-touch := TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => {
+                                        Player.cycle-speed();
+                                    }
+                                }
+                                Text {
+                                    text: Player.speed + "x";
+                                    color: Player.speed > 1 ? Theme.accent : Theme.dim;
+                                    font-size: 12px;
+                                    font-weight: 700;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
                         VerticalLayout {
                             alignment: center;
                             Rectangle {
@@ -5973,7 +6141,7 @@ export component AppWindow inherits Window {
                                             height: 26px;
                                             width: min(140px, pack-txt.preferred-width + 18px);
                                             border-radius: 13px;
-                                            background: pack.id == root.picker-pack-id ? #8774e12e : pack-touch.has-hover ? Theme.hover : transparent;
+                                            background: pack.id == root.picker-pack-id ? Theme.accent-faint : pack-touch.has-hover ? Theme.hover : transparent;
                                             pack-touch := TouchArea {
                                                 mouse-cursor: pointer;
                                                 clicked => {
@@ -5989,7 +6157,7 @@ export component AppWindow inherits Window {
                                                 width: parent.width - 18px;
                                                 height: parent.height;
                                                 text: pack.title;
-                                                color: pack.id == root.picker-pack-id ? #a996ff : Theme.dim;
+                                                color: pack.id == root.picker-pack-id ? Theme.accent-soft : Theme.dim;
                                                 font-size: 12px;
                                                 font-weight: 600;
                                                 vertical-alignment: center;
@@ -6108,7 +6276,7 @@ export component AppWindow inherits Window {
                                         height: 32px;
                                         y: 6px;
                                         border-radius: 16px;
-                                        background: root.picker-tab == "emoji" ? #8774e12e : picker-tab-emoji-touch.has-hover ? Theme.hover : transparent;
+                                        background: root.picker-tab == "emoji" ? Theme.accent-faint : picker-tab-emoji-touch.has-hover ? Theme.hover : transparent;
                                         picker-tab-emoji-touch := TouchArea {
                                             mouse-cursor: pointer;
                                             clicked => {
@@ -6129,7 +6297,7 @@ export component AppWindow inherits Window {
                                         height: 32px;
                                         y: 6px;
                                         border-radius: 16px;
-                                        background: root.picker-tab == "stickers" ? #8774e12e : picker-tab-stickers-touch.has-hover ? Theme.hover : transparent;
+                                        background: root.picker-tab == "stickers" ? Theme.accent-faint : picker-tab-stickers-touch.has-hover ? Theme.hover : transparent;
                                         picker-tab-stickers-touch := TouchArea {
                                             mouse-cursor: pointer;
                                             clicked => {
@@ -6150,7 +6318,7 @@ export component AppWindow inherits Window {
                                         height: 32px;
                                         y: 6px;
                                         border-radius: 16px;
-                                        background: root.picker-tab == "gifs" ? #8774e12e : picker-tab-gifs-touch.has-hover ? Theme.hover : transparent;
+                                        background: root.picker-tab == "gifs" ? Theme.accent-faint : picker-tab-gifs-touch.has-hover ? Theme.hover : transparent;
                                         picker-tab-gifs-touch := TouchArea {
                                             mouse-cursor: pointer;
                                             clicked => {
@@ -7090,7 +7258,7 @@ export component AppWindow inherits Window {
                                             y: Theme.webk ? 4px : 3px;
                                             border-radius: Theme.webk ? 17px : 15px;
                                             background: tab.kind == root.info-media-kind
-                                                ? (Theme.webk ? #8774e12e : Theme.accent)
+                                                ? (Theme.webk ? Theme.accent-faint : Theme.accent)
                                                 : tab-touch.has-hover
                                                     ? (Theme.webk ? #ffffff10 : Theme.hover)
                                                     : (Theme.webk ? transparent : Theme.input);
@@ -7110,7 +7278,7 @@ export component AppWindow inherits Window {
                                                 height: parent.height;
                                                 text: tab.label + " " + tab.count;
                                                 color: tab.kind == root.info-media-kind
-                                                    ? (Theme.webk ? #a996ff : Theme.accent-text)
+                                                    ? (Theme.webk ? Theme.accent-soft : Theme.accent-text)
                                                     : (Theme.webk ? Theme.dim : Theme.text);
                                                 font-size: 13px;
                                                 font-weight: 600;
@@ -7831,6 +7999,112 @@ export component AppWindow inherits Window {
     }
 
     // ---- Export chat
+    if root.palette-open: Modal {
+        width: root.width;
+        height: root.height;
+        title: @tr("Go to…");
+        close => {
+            root.palette-open = false;
+            root.focus-keys();
+        }
+        palette-field := Field {
+            placeholder: @tr("A chat or a command");
+            init => {
+                self.grab-focus();
+            }
+            edited(text) => {
+                root.palette-query(text);
+            }
+        }
+        VerticalLayout {
+            spacing: 2px;
+            if root.palette-items.length == 0: Text {
+                text: @tr("Nothing found");
+                color: Theme.dim;
+                font-size: 14px;
+                height: 42px;
+                vertical-alignment: center;
+            }
+            for item[index] in root.palette-items: Rectangle {
+                height: 42px;
+                border-radius: 10px;
+                background: index == root.palette-index ? Theme.accent-faint : palette-touch.has-hover ? Theme.hover : transparent;
+                palette-touch := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => {
+                        root.palette-pick(index);
+                    }
+                }
+                HorizontalLayout {
+                    padding-left: 10px;
+                    padding-right: 12px;
+                    spacing: 12px;
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: 28px;
+                            height: 28px;
+                            border-radius: 14px;
+                            background: item.command ? Theme.input : item.color;
+                            Text {
+                                text: item.command ? "›" : item.initial;
+                                color: item.command ? Theme.dim : white;
+                                font-size: 14px;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                    Text {
+                        text: item.title;
+                        color: Theme.text;
+                        font-size: 15px;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                        overflow: elide;
+                    }
+                }
+            }
+        }
+    }
+
+    if root.translate-open: Modal {
+        width: root.width;
+        height: root.height;
+        box-width: 520px;
+        title: @tr("Translation");
+        close => {
+            root.translate-open = false;
+        }
+        Text {
+            text: root.translate-text;
+            color: Theme.text;
+            font-size: 15px;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            Button {
+                width: 110px;
+                kind: "ghost";
+                text: @tr("Close");
+                clicked => {
+                    root.translate-open = false;
+                }
+            }
+            Button {
+                width: 110px;
+                text: @tr("Copy");
+                clicked => {
+                    root.copy-text(root.translate-text);
+                    root.translate-open = false;
+                }
+            }
+        }
+    }
+
     if root.schedule-open: Modal {
         width: root.width;
         height: root.height;

@@ -29,6 +29,10 @@ pub(crate) const SAVE: &str = "M12 4v11M7 10l5 5 5-5M5 19h14";
 const MUTE: &str = "M11 5 6 9H3v6h3l5 4V5zM16 9l5 6M21 9l-5 6";
 const UNMUTE: &str = "M11 5 6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13";
 
+const TRANSLATE: &str = "M4 6h9M8.5 4v2M11 6c-.8 3.5-3 6-6 7.5M6.5 9c1 2 2.8 3.5 5 4.3M12.5 20l4-9 4 9M13.8 17h5.4";
+const BOOKMARK: &str = "M6 4h12v16l-6-4.5L6 20V4z";
+const BLOCK: &str = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.7 5.7l12.6 12.6";
+
 /// What the open menu acts on.
 #[derive(Clone, Copy)]
 pub(crate) enum MenuTarget {
@@ -113,6 +117,9 @@ pub fn wire(ui: &AppWindow) {
             "channel" => danger("delete", &tr!("Leave Channel"), LEAVE),
             _ => danger("delete", &tr!("Delete Chat"), DELETE),
         });
+        if d.kind == "user" {
+            items.push(danger("block", &tr!("Block or unblock…"), BLOCK));
+        }
         show(items, MenuTarget::Dialog(d.id), x, y);
     });
 
@@ -157,6 +164,9 @@ pub fn wire(ui: &AppWindow) {
             items.push(entry("copy-msg-link", &tr!("Copy Message Link"), LINK));
         }
         if !m.noforwards {
+            if !m.text.trim().is_empty() {
+                items.push(entry("translate", &tr!("Translate"), TRANSLATE));
+            }
             items.extend(crate::files::menu_entries(&m));
         }
         // One entry per link (up to three), with the address when several.
@@ -173,6 +183,7 @@ pub fn wire(ui: &AppWindow) {
         }
         if !m.noforwards {
             items.push(entry("forward", &tr!("Forward"), FORWARD));
+            items.push(entry("save-self", &tr!("Save to Saved Messages"), BOOKMARK));
         }
         items.push(entry("choose", &tr!("Select"), CHOOSE));
         if can_post {
@@ -226,6 +237,9 @@ pub fn wire(ui: &AppWindow) {
             "channel" => danger("delete", &tr!("Leave Channel"), LEAVE),
             _ => danger("delete", &tr!("Delete Chat"), DELETE),
         });
+        if d.kind == "user" {
+            items.push(danger("block", &tr!("Block or unblock…"), BLOCK));
+        }
         show(items, MenuTarget::Dialog(d.id), x, y);
     });
 

@@ -1,6 +1,6 @@
 [package]
 name = "ababuzubu"
-version = "1.0.0"
+version = "1.1.0"
 description = "Ababuzubü, a light Telegram client for Windows"
 authors = ["Timon2306"]
 license = "MIT"

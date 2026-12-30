@@ -210,6 +210,10 @@ pub(crate) fn dialog_action(peer: i64, name: &str) {
         }
         return;
     }
+    if name == "block" {
+        ask_block(peer);
+        return;
+    }
     if name == "hidden-toggle" {
         crate::hidden::toggle_peer(peer);
         return;
@@ -295,6 +299,27 @@ pub(crate) fn dialog_action(peer: i64, name: &str) {
         }
         _ => {}
     }
+}
+
+/// Asks Telegram whether the person is blocked, then offers the opposite.
+fn ask_block(peer: i64) {
+    let name = with_app(|app| app.dialog(peer).map(format::dialog_title)).flatten().unwrap_or_default();
+    run(async move { actions::is_blocked(tg(), peer).await }, move |blocked| {
+        let blocked = match blocked {
+            Ok(blocked) => blocked,
+            Err(err) => return toast(format::error(&err)),
+        };
+        let (title, text, ok) = if blocked {
+            (tr!("Unblock {}?", name), tr!("They will be able to write to you and call you again."), tr!("Unblock"))
+        } else {
+            (tr!("Block {}?", name), tr!("They will no longer be able to write to you or call you."), tr!("Block"))
+        };
+        confirm(&title, &text, &ok, "", move |_| {
+            act(async move { actions::set_blocked(tg(), peer, !blocked).await }, move || {
+                toast(if blocked { tr!("Unblocked") } else { tr!("Blocked") });
+            });
+        });
+    });
 }
 
 fn sign_out() {

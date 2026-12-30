@@ -58,6 +58,13 @@ pub struct Settings {
     /// Telegram Web K look (graphite panels + lavender-purple accent).
     #[serde(rename = "webkTheme")]
     pub webk_theme: bool,
+    /// Pure black instead of dark grey, for OLED screens.
+    pub amoled: bool,
+    /// The accent colour: 0 is the theme's own, then `Theme.accents`.
+    pub accent: i32,
+    /// How fast voice messages play.
+    #[serde(rename = "voiceSpeed")]
+    pub voice_speed: f32,
     /// "small", "normal" or "large" message text.
     #[serde(rename = "textSize")]
     pub text_size: String,
@@ -97,6 +104,9 @@ impl Default for Settings {
             autostart: false,
             light_theme: false,
             webk_theme: true,
+            amoled: false,
+            accent: 0,
+            voice_speed: 1.0,
             text_size: "normal".to_owned(),
             auto_lock: 60,
             language: String::new(),
@@ -148,6 +158,7 @@ impl Settings {
             "autostart" => &mut self.autostart,
             "lightTheme" => &mut self.light_theme,
             "webkTheme" => &mut self.webk_theme,
+            "amoled" => &mut self.amoled,
             "compactMode" => &mut self.compact_mode,
             _ => return None,
         })
@@ -168,6 +179,7 @@ impl Settings {
             ("autostart", tr!("Start with the system"), tr!("Ababuzubü starts when you sign in to the system and waits in the tray; the window does not open.")),
             ("lightTheme", tr!("Light theme"), tr!("A light look instead of the dark one.")),
             ("webkTheme", tr!("Telegram Web K theme"), tr!("Dark graphite look with purple accent inspired by Telegram Web K.")),
+            ("amoled", tr!("Pure black theme"), tr!("Black instead of dark grey: saves power on OLED screens. Not with the light theme.")),
             ("compactMode", tr!("Compact mode"), tr!("Single-column layout: shows either the chat list or the open chat. Good for small screens and handhelds.")),
         ];
         rows.into_iter()
@@ -227,7 +239,7 @@ pub fn gpu_worked() {
 fn group(key: &str) -> &'static str {
     match key {
         "muteAll" => "notifications",
-        "gpuRender" | "autostart" | "lightTheme" | "webkTheme" | "compactMode" => "general",
+        "gpuRender" | "autostart" | "lightTheme" | "webkTheme" | "amoled" | "compactMode" => "general",
         _ => "data",
     }
 }
@@ -266,7 +278,19 @@ fn select_language(code: slint::SharedString) {
     crate::relabel();
 }
 
+/// "Accent colour" in the settings and in the command palette.
+fn pick_accent(index: i32) {
+    with_app(|app| {
+        app.settings.accent = index;
+        app.settings.save();
+    });
+    if let Some(ui) = ui() {
+        apply_look(&ui);
+    }
+}
+
 pub fn wire(window: &AppWindow) {
+    slint::ComponentHandle::global::<crate::Theme>(window).on_pick_accent(pick_accent);
     window.on_cycle_text_size(cycle_text_size);
     window.on_zoom_ui(zoom_ui);
     window.on_save_sidebar_width(|width| {
@@ -308,7 +332,7 @@ pub fn wire(window: &AppWindow) {
             "muteAll" => crate::notify::set_mute_all(on),
             "autostart" => crate::autostart::set(on),
             "prefetchChats" if on => crate::prefetch_top(),
-            "lightTheme" | "webkTheme" => {
+            "lightTheme" | "webkTheme" | "amoled" => {
                 if let Some(ui) = ui() {
                     apply_look(&ui);
                 }
@@ -356,10 +380,12 @@ fn size_label(size: &str) -> String {
 /// Puts the theme and the text size from the settings on screen.
 pub fn apply_look(ui: &AppWindow) {
     use slint::ComponentHandle;
-    let Some((light, webk, size, ui_scale, compact, sidebar_width)) = with_app(|app| {
+    let Some((light, webk, amoled, accent, size, ui_scale, compact, sidebar_width)) = with_app(|app| {
         (
             app.settings.light_theme,
             app.settings.webk_theme,
+            app.settings.amoled,
+            app.settings.accent,
             app.settings.text_size.clone(),
             app.settings.ui_scale,
             app.settings.compact_mode,
@@ -371,6 +397,8 @@ pub fn apply_look(ui: &AppWindow) {
     let theme = ui.global::<crate::Theme>();
     theme.set_light(light);
     theme.set_webk(webk);
+    theme.set_amoled(amoled);
+    theme.set_accent_index(accent.clamp(0, theme.get_accent_count()));
     theme.set_scale(ui_scale.unwrap_or_else(|| scale(&size)));
     ui.set_text_size_label(size_label(&size).into());
     ui.set_compact_mode(compact);

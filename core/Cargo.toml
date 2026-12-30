@@ -1,6 +1,6 @@
 [package]
 name = "ababuzubu-core"
-version = "1.0.0"
+version = "1.1.0"
 description = "Telegram backend of Ababuzubü (no UI inside)"
 authors = ["Timon2306"]
 license = "MIT"

@@ -1284,9 +1284,6 @@ msgstr "Gönderilecek bir şey yok: dosyalar boş veya klasör"
 msgid "Choose files"
 msgstr "Dosya seç"
 
-msgid "Wait for the sending to finish"
-msgstr "Gönderimin bitmesini bekle"
-
 msgid "Reading the video, one moment…"
 msgstr "Video okunuyor, bir saniye…"
 
@@ -2304,3 +2301,135 @@ msgstr "Mikrofon kullanılamadı: {}"
 
 msgid "The recording is too short"
 msgstr "Kayıt çok kısa"
+
+msgid "Added to send queue ({})"
+msgstr "Gönderim sırasına eklendi ({})"
+
+msgid "admin"
+msgstr "yönetici"
+
+msgid "closed"
+msgstr "kapalı"
+
+msgid "Copying is forbidden in this chat"
+msgstr "Bu sohbette kopyalama yasak"
+
+msgid "Forwarded from {}"
+msgstr "{} kaynağından iletildi"
+
+msgid "Forwarded message"
+msgstr "İletilen mesaj"
+
+msgid "Forwarding is forbidden in this chat"
+msgstr "Bu sohbette iletme yasak"
+
+msgid "Link preview: {}"
+msgstr "Bağlantı önizlemesi: {}"
+
+msgid "Manage members"
+msgstr "Üyeleri yönet"
+
+msgid "Member added"
+msgstr "Üye eklendi"
+
+msgid "Member removed"
+msgstr "Üye çıkarıldı"
+
+msgid "No topics"
+msgstr "Konu yok"
+
+msgid "owner"
+msgstr "kurucu"
+
+msgid "Remove"
+msgstr "Çıkar"
+
+msgid "Retry"
+msgstr "Tekrar Dene"
+
+msgid "Saving is forbidden in this chat"
+msgstr "Bu sohbette kaydetme yasak"
+
+msgid "Topics"
+msgstr "Konular"
+
+msgid "Waiting for Telegram ({}s)… ({})"
+msgstr "Telegram bekleniyor ({} sn)… ({})"
+
+msgid "Mark all chats as read"
+msgstr "Tüm sohbetleri okundu işaretle"
+
+msgid "Pure black theme"
+msgstr "Saf siyah tema"
+
+msgid "Next accent colour"
+msgstr "Sonraki vurgu rengi"
+
+msgid "Everything is read already"
+msgstr "Okunmamış sohbet yok"
+
+msgid "Mark all chats as read?"
+msgstr "Tüm sohbetler okundu işaretlensin mi?"
+
+msgid "Unread chats: {}. The senders will see that you read their messages."
+msgstr "Okunmamış sohbet: {}. Gönderenler mesajlarını okuduğunu görecek."
+
+msgid "All chats are read"
+msgstr "Tüm sohbetler okundu"
+
+msgid "Black instead of dark grey: saves power on OLED screens. Not with the light theme."
+msgstr "Koyu gri yerine siyah: OLED ekranda pil tasarrufu sağlar. Açık temada etkisizdir."
+
+msgid "Accent colour"
+msgstr "Vurgu rengi"
+
+msgid "Go to…"
+msgstr "Git…"
+
+msgid "A chat or a command"
+msgstr "Sohbet veya komut"
+
+msgid "Translation"
+msgstr "Çeviri"
+
+msgid "Translate"
+msgstr "Çevir"
+
+msgid "Translating…"
+msgstr "Çevriliyor…"
+
+msgid "Nothing to translate"
+msgstr "Çevrilecek bir şey yok"
+
+msgid "Save to Saved Messages"
+msgstr "Kayıtlı Mesajlar'a kaydet"
+
+msgid "Saved to Saved Messages"
+msgstr "Kayıtlı Mesajlar'a kaydedildi"
+
+msgid "Block or unblock…"
+msgstr "Engelle / engeli kaldır…"
+
+msgid "Unblock {}?"
+msgstr "{} engeli kaldırılsın mı?"
+
+msgid "Block {}?"
+msgstr "{} engellensin mi?"
+
+msgid "They will be able to write to you and call you again."
+msgstr "Sana yeniden yazabilecek ve seni arayabilecek."
+
+msgid "They will no longer be able to write to you or call you."
+msgstr "Artık sana yazamayacak ve seni arayamayacak."
+
+msgid "Unblock"
+msgstr "Engeli Kaldır"
+
+msgid "Block"
+msgstr "Engelle"
+
+msgid "Unblocked"
+msgstr "Engel kaldırıldı"
+
+msgid "Blocked"
+msgstr "Engellendi"

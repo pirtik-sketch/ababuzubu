@@ -357,6 +357,8 @@ struct Shared {
     /// Bumped by a seek so that a chunk decoded before it is dropped.
     epoch: AtomicU64,
     seek: Mutex<Option<f64>>,
+    /// How fast it plays (f32 bits); taken up by the next seek.
+    speed: AtomicU32,
 }
 
 struct Buf {
@@ -365,6 +367,8 @@ struct Buf {
     played: u64,
     /// Position in the file (seconds) of frame 0 of `played`.
     base: f64,
+    /// Seconds of the file per second heard.
+    speed: f64,
     rate: u32,
     eof: bool,
     /// The device waits until enough is queued, so it never starts on a stutter.
@@ -380,15 +384,16 @@ const QUEUE_SECONDS: f64 = 0.5;
 const PRIME_SECONDS: f64 = 0.15;
 
 impl Engine {
-    pub fn start(path: PathBuf, start: f64, paused: bool) -> Engine {
+    pub fn start(path: PathBuf, start: f64, paused: bool, speed: f32) -> Engine {
         let shared = Arc::new(Shared {
-            buf: Mutex::new(Buf { queue: VecDeque::new(), played: 0, base: start, rate: 48_000, eof: false, primed: false }),
+            buf: Mutex::new(Buf { queue: VecDeque::new(), played: 0, base: start, speed: f64::from(speed), rate: 48_000, eof: false, primed: false }),
             paused: AtomicBool::new(paused),
             stop: AtomicBool::new(false),
             finished: AtomicBool::new(false),
             failed: AtomicBool::new(false),
             epoch: AtomicU64::new(0),
             seek: Mutex::new(if start > 0.0 { Some(start) } else { None }),
+            speed: AtomicU32::new(speed.to_bits()),
         });
         let worker = shared.clone();
         let spawned = std::thread::Builder::new()
@@ -408,7 +413,7 @@ impl Engine {
     /// Seconds from the start of the file.
     pub fn position(&self) -> f64 {
         let b = self.shared.buf.lock().unwrap_or_else(|e| e.into_inner());
-        b.base + b.played as f64 / f64::from(b.rate.max(1))
+        b.base + b.played as f64 / f64::from(b.rate.max(1)) * b.speed
     }
 
     pub fn set_paused(&self, paused: bool) {
@@ -422,11 +427,19 @@ impl Engine {
             b.queue.clear();
             b.played = 0;
             b.base = seconds;
+            b.speed = f64::from(f32::from_bits(self.shared.speed.load(Ordering::Acquire)));
             b.eof = false;
             b.primed = false;
         }
         self.shared.finished.store(false, Ordering::Release);
         *self.shared.seek.lock().unwrap_or_else(|e| e.into_inner()) = Some(seconds);
+    }
+
+    /// Changes the speed from the place being heard now.
+    pub fn set_speed(&self, speed: f32) {
+        let now = self.position();
+        self.shared.speed.store(speed.to_bits(), Ordering::Release);
+        self.seek(now);
     }
 
     pub fn finished(&self) -> bool {
@@ -469,6 +482,10 @@ fn worker_main(path: &Path, shared: &Arc<Shared>) -> Result<(), String> {
     let mut mapped: Vec<f32> = Vec::new();
     let mut resampled: Vec<f32> = Vec::new();
     let mut resampler = Resampler::new(source.rate, out_rate, out_channels);
+    let new_stretch =
+        || crate::stretch::Stretch::new(out_rate, out_channels, f32::from_bits(shared.speed.load(Ordering::Acquire)));
+    let mut stretch = new_stretch();
+    let mut paced: Vec<f32> = Vec::new();
     let mut last_format = (source.rate, source.channels);
     let queue_cap = (f64::from(out_rate) * QUEUE_SECONDS) as usize * out_channels;
     let prime = (f64::from(out_rate) * PRIME_SECONDS) as usize * out_channels;
@@ -492,6 +509,7 @@ fn worker_main(path: &Path, shared: &Arc<Shared>) -> Result<(), String> {
         if let Some(seconds) = requested {
             source.seek(seconds);
             resampler.reset();
+            stretch = new_stretch();
             at_eof = false;
         }
         let epoch = shared.epoch.load(Ordering::Acquire);
@@ -526,6 +544,12 @@ fn worker_main(path: &Path, shared: &Arc<Shared>) -> Result<(), String> {
             Ok(true) => {}
             Ok(false) => {
                 at_eof = true;
+                paced.clear();
+                stretch.finish(&mut paced);
+                let mut b = shared.buf.lock().unwrap_or_else(|e| e.into_inner());
+                if shared.epoch.load(Ordering::Acquire) == epoch {
+                    b.queue.extend(paced.iter().copied());
+                }
                 continue;
             }
             Err(e) => return Err(e),
@@ -538,10 +562,12 @@ fn worker_main(path: &Path, shared: &Arc<Shared>) -> Result<(), String> {
         remap_channels(&chunk, source.channels, out_channels, &mut mapped);
         resampled.clear();
         resampler.process(&mapped, &mut resampled);
+        paced.clear();
+        stretch.process(&resampled, &mut paced);
 
         let mut b = shared.buf.lock().unwrap_or_else(|e| e.into_inner());
         if shared.epoch.load(Ordering::Acquire) == epoch {
-            b.queue.extend(resampled.iter().copied());
+            b.queue.extend(paced.iter().copied());
             if b.queue.len() >= prime {
                 b.primed = true;
             }
@@ -643,11 +669,48 @@ impl Repeat {
 }
 
 static VOLUME: AtomicU32 = AtomicU32::new(1.0f32.to_bits());
+/// Of voice messages, in tenths (music always plays as it is).
+static VOICE_SPEED: AtomicU8 = AtomicU8::new(10);
 static REPEAT: AtomicU8 = AtomicU8::new(0);
 
 fn current_volume() -> f32 {
     let v = f32::from_bits(VOLUME.load(Ordering::Relaxed));
     if v.is_finite() { v.clamp(0.0, 1.0) } else { 1.0 }
+}
+
+fn speed_of(kind: &str) -> f32 {
+    if kind == "voice" { f32::from(VOICE_SPEED.load(Ordering::Relaxed)) / 10.0 } else { 1.0 }
+}
+
+/// The nearest speed on offer, in tenths.
+fn speed_tenths(speed: f32) -> u8 {
+    match speed {
+        s if s >= 1.75 => 20,
+        s if s >= 1.25 => 15,
+        _ => 10,
+    }
+}
+
+/// 1x, 1.5x, 2x and back.
+fn cycle_speed() {
+    let next = match VOICE_SPEED.load(Ordering::Relaxed) {
+        10 => 15,
+        15 => 20,
+        _ => 10,
+    };
+    VOICE_SPEED.store(next, Ordering::Relaxed);
+    with_track(|slot| {
+        if let Some(t) = slot
+            && let Some(engine) = t.engine.as_ref().filter(|e| !e.finished() && !e.failed())
+        {
+            engine.set_speed(speed_of(&t.kind));
+        }
+    });
+    with_app(|app| {
+        app.settings.voice_speed = f32::from(next) / 10.0;
+        app.settings.save();
+    });
+    publish();
 }
 
 fn current_repeat() -> Repeat {
@@ -746,8 +809,11 @@ pub fn wire(ui: &crate::AppWindow) {
     VOLUME.store(volume.to_bits(), Ordering::Relaxed);
     REPEAT.store(Repeat::from_str(&settings.player_repeat) as u8, Ordering::Relaxed);
 
+    VOICE_SPEED.store(speed_tenths(settings.voice_speed), Ordering::Relaxed);
+
     let player = ui.global::<Player>();
     player.on_toggle(toggle);
+    player.on_cycle_speed(cycle_speed);
     player.on_seek(seek);
     player.on_prev(|| step(false));
     player.on_next(|| step(true));
@@ -879,7 +945,7 @@ fn seek(id: i32, fraction: f32) {
     if let Some((path, target)) = restart {
         with_track(|slot| {
             if let Some(t) = slot {
-                t.engine = Some(Engine::start(path, target, false));
+                t.engine = Some(Engine::start(path, target, false, speed_of(&t.kind)));
                 t.phase = Phase::Playing;
             }
         });
@@ -947,7 +1013,7 @@ fn begin(peer: i64, row: &MessageRow, start: f64) {
                     with_track(|slot| {
                         if let Some(t) = slot {
                             let path = PathBuf::from(path);
-                            t.engine = Some(Engine::start(path.clone(), t.start, false));
+                            t.engine = Some(Engine::start(path.clone(), t.start, false, speed_of(&t.kind)));
                             t.path = Some(path);
                             t.phase = Phase::Playing;
                         }
@@ -1025,7 +1091,7 @@ fn finish_track() {
             with_track(|slot| {
                 if let Some(t) = slot {
                     if let Some(path) = t.path.clone() {
-                        t.engine = Some(Engine::start(path, 0.0, false));
+                        t.engine = Some(Engine::start(path, 0.0, false, speed_of(&t.kind)));
                         t.start = 0.0;
                         t.phase = Phase::Playing;
                     } else {
@@ -1068,6 +1134,8 @@ fn publish() {
             );
             player.set_total(fmt_time(t.total).into());
             player.set_title(t.title.as_str().into());
+            player.set_voice(t.kind == "voice");
+            player.set_speed(speed_of(&t.kind));
             player.set_has_prev(has_prev);
             player.set_has_next(has_next);
         }
@@ -1079,6 +1147,7 @@ fn publish() {
             player.set_elapsed("".into());
             player.set_total("".into());
             player.set_title("".into());
+            player.set_voice(false);
             player.set_has_prev(false);
             player.set_has_next(false);
         }

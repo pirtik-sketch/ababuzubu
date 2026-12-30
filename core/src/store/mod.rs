@@ -54,8 +54,9 @@ fn connect(path: &Path) -> rusqlite::Result<Connection> {
     // durable across app crashes, which is what matters for the auth key.
     conn.pragma_update(None, "journal_mode", "WAL")?;
     conn.pragma_update(None, "synchronous", "NORMAL")?;
-    // Negative means KiB: cap the page cache at 2 MiB.
-    conn.pragma_update(None, "cache_size", -2048)?;
+    // Negative means KiB: cap the page cache at 8 MiB.
+    conn.pragma_update(None, "cache_size", -8192)?;
+    conn.pragma_update(None, "temp_store", "MEMORY")?;
     // enc() / dec() exist on every connection; without a passcode they keep
     // values as they are.
     crypt::use_key(&conn, None)?;
@@ -155,7 +156,7 @@ fn restore(conn: &mut Connection, saved: &Rows) {
 fn migrate(conn: &mut Connection) -> rusqlite::Result<()> {
     let version: i64 = conn.query_row("PRAGMA user_version", [], |row| row.get(0))?;
     if version >= SCHEMA_VERSION {
-        return Ok(());
+        return add_indexes(conn);
     }
 
     let tx = conn.transaction()?;
@@ -192,7 +193,14 @@ fn migrate(conn: &mut Connection) -> rusqlite::Result<()> {
     }
     // PRAGMA arguments cannot be bound; the value is a constant, not user input.
     tx.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION}"))?;
-    tx.commit()
+    tx.commit()?;
+    add_indexes(conn)
+}
+
+/// Deletions outside channels name a message by its ID alone: without an
+/// index each of them read the whole message cache.
+fn add_indexes(conn: &Connection) -> rusqlite::Result<()> {
+    conn.execute_batch("CREATE INDEX IF NOT EXISTS messages_by_id ON messages (id)")
 }
 
 #[cfg(test)]

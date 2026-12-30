@@ -1262,3 +1262,46 @@ pub async fn remove_member(tg: &Telegram, peer_id: i64, user_id: i64) -> Result<
     }
     Ok(())
 }
+
+/// Translates a message on Telegram's servers. `to`: a language code ("tr").
+pub async fn translate(tg: &Telegram, peer_id: i64, message_id: i32, to: &str) -> Result<String, UiError> {
+    let handles = tg.handles().await?;
+    let peer = resolve_peer(&handles, peer_id).await?;
+    let request = tl::functions::messages::TranslateText {
+        peer: Some((&peer).into()),
+        id: Some(vec![message_id]),
+        text: None,
+        to_lang: to.to_owned(),
+        tone: None,
+    };
+    let tl::enums::messages::TranslatedText::TranslateResult(found) = handles.client.invoke(&request).await?;
+    let parts: Vec<String> = found
+        .result
+        .into_iter()
+        .map(|tl::enums::TextWithEntities::Entities(part)| part.text)
+        .collect();
+    Ok(parts.join("\n"))
+}
+
+/// Whether the user blocked this person.
+pub async fn is_blocked(tg: &Telegram, peer_id: i64) -> Result<bool, UiError> {
+    let handles = tg.handles().await?;
+    let peer = resolve_peer(&handles, peer_id).await?;
+    let request = tl::functions::users::GetFullUser { id: (&peer).into() };
+    let tl::enums::users::UserFull::Full(full) = handles.client.invoke(&request).await?;
+    let tl::enums::UserFull::Full(user) = full.full_user;
+    Ok(user.blocked)
+}
+
+pub async fn set_blocked(tg: &Telegram, peer_id: i64, blocked: bool) -> Result<(), UiError> {
+    let handles = tg.handles().await?;
+    let peer = resolve_peer(&handles, peer_id).await?;
+    if blocked {
+        let request = tl::functions::contacts::Block { my_stories_from: false, id: (&peer).into() };
+        handles.client.invoke(&request).await?;
+    } else {
+        let request = tl::functions::contacts::Unblock { my_stories_from: false, id: (&peer).into() };
+        handles.client.invoke(&request).await?;
+    }
+    Ok(())
+}

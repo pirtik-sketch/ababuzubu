@@ -162,6 +162,37 @@ fn layout_shot() {
         ui.set_passcode_on(on);
         save(&window, 1100, 800, &dir.join(format!("shot-passcode-{on}.png")));
     }
+    // The command palette, a translation, the black look with each accent.
+    ui.set_settings_open(false);
+    ui.set_palette_items(ModelRc::new(VecModel::from(
+        (0..9)
+            .map(|i| crate::PaletteItem {
+                title: format!("Sohbet {i}, uzun bir başlıkla birlikte").into(),
+                command: i > 4,
+                initial: "S".into(),
+                color: crate::format::avatar_color(i),
+            })
+            .collect::<Vec<_>>(),
+    )));
+    ui.set_palette_open(true);
+    save(&window, 1100, 800, &dir.join("shot-palette.png"));
+    ui.set_palette_open(false);
+    ui.set_translate_text("Çeviri metni ".repeat(60).into());
+    ui.set_translate_open(true);
+    save(&window, 1100, 800, &dir.join("shot-translate.png"));
+    ui.set_translate_open(false);
+    let theme = ui.global::<crate::Theme>();
+    theme.set_amoled(true);
+    ui.set_settings_page("general".into());
+    ui.set_settings_open(true);
+    for accent in 0..=theme.get_accent_count() {
+        theme.set_accent_index(accent);
+        save(&window, 1100, 800, &dir.join(format!("shot-black-{accent}.png")));
+    }
+    theme.set_amoled(false);
+    theme.set_accent_index(0);
+    ui.set_settings_open(false);
+
     // The lock screen.
     ui.set_settings_open(false);
     ui.set_stage("locked".into());
